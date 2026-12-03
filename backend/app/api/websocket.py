@@ -1,3 +1,4 @@
+# [LEGACY - Smartphone AE WebSocket route; excluded from bridge-pivot research CLI scope]
 import asyncio
 import json
 import random

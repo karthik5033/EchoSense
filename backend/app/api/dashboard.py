@@ -1,3 +1,4 @@
+# [LEGACY - Smartphone AE API route; excluded from bridge-pivot research CLI scope]
 from typing import List, Dict, Any
 from fastapi import APIRouter, Depends
 from sqlalchemy.ext.asyncio import AsyncSession

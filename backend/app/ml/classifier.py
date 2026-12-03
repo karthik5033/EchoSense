@@ -1,145 +1,171 @@
+"""
+Topological Random Forest Classifier for Bridge Damage Detection.
+
+All training and evaluation operate strictly on topological feature vectors
+extracted from actual bridge vibration waveforms (real Z24 or config-driven
+SYNTHETIC Euler-Bernoulli beam), using grouped splits (`StratifiedGroupKFold`)
+so windows from one recording never leak across train and test folds.
+
+Removed from legacy prototype:
+- `generate_synthetic_benchmark_dataset()` (synthetic 128-dim Gaussian blobs)
+- Hardcoded `340.0 ms` acoustic precursor lead-time formula
+"""
+
+from __future__ import annotations
+
 import os
+from typing import Any, Dict, List, Optional, Tuple
+
 import joblib
 import numpy as np
-from typing import Dict, Any, Tuple
 from sklearn.ensemble import RandomForestClassifier
-from sklearn.model_selection import StratifiedKFold, cross_validate
-from sklearn.metrics import accuracy_score, f1_score, precision_score, recall_score
-from app.core.config import settings
+from sklearn.metrics import (
+    accuracy_score,
+    confusion_matrix,
+    f1_score,
+    precision_score,
+    recall_score,
+)
+from sklearn.model_selection import StratifiedGroupKFold
 
-CRACK_CLASSES = [
-    "Tensile Micro-Crack",
-    "Shear Interface Slip",
-    "Mixed Fracture"
-]
+from app.core.bridge_config import resolve_repo_path
 
-MODEL_PATH = os.path.join(settings.MODEL_DIR, "rf_condition_classifier.joblib")
-_MODEL_INSTANCE: RandomForestClassifier | None = None
+# Retained only for legacy API import compatibility
+CRACK_CLASSES = ["[LEGACY] Tensile Micro-Crack", "[LEGACY] Shear Interface Slip", "[LEGACY] Mixed Fracture"]
 
-def generate_synthetic_benchmark_dataset(n_samples_per_class: int = 120, n_features: int = 128) -> Tuple[np.ndarray, np.ndarray]:
-    """
-    Generates synthetic benchmark topological feature vectors mimicking experimental
-    Siracusano 3-class acoustic emission tensile, shear, and mixed mode fracture events.
-    """
-    np.random.seed(42)
-    X_list = []
-    y_list = []
 
-    # Class 0: Tensile Micro-Crack (high early persistence, sharp landscape peaks in layer 1)
-    tensile = np.random.normal(loc=0.45, scale=0.15, size=(n_samples_per_class, n_features))
-    tensile[:, :30] += 0.4  # strong H0 landscape
-    tensile[:, 60:80] += 0.3 # moderate H1 persistence
-    tensile = np.clip(tensile, 0.0, 2.5)
-    X_list.append(tensile)
-    y_list.append(np.zeros(n_samples_per_class, dtype=int))
-
-    # Class 1: Shear Interface Slip (diffuse multi-cycle attractor, high persistent entropy)
-    shear = np.random.normal(loc=0.25, scale=0.12, size=(n_samples_per_class, n_features))
-    shear[:, 40:70] += 0.5  # elevated multi-layer loops
-    shear[:, 100:] += 0.35  # statistical dispersion / entropy
-    shear = np.clip(shear, 0.0, 2.5)
-    X_list.append(shear)
-    y_list.append(np.ones(n_samples_per_class, dtype=int))
-
-    # Class 2: Mixed Fracture (high total persistence across both H0 and H1, chaotic spread)
-    mixed = np.random.normal(loc=0.55, scale=0.18, size=(n_samples_per_class, n_features))
-    mixed[:, :50] += 0.35
-    mixed[:, 50:100] += 0.45
-    mixed = np.clip(mixed, 0.0, 3.0)
-    X_list.append(mixed)
-    y_list.append(np.full(n_samples_per_class, 2, dtype=int))
-
-    X = np.vstack(X_list).astype(np.float32)
-    y = np.concatenate(y_list).astype(np.int64)
-    return X, y
-
-def train_or_load_rf_classifier() -> RandomForestClassifier:
-    """
-    Loads saved Random Forest model or trains and persists a new one.
-    """
-    global _MODEL_INSTANCE
-    if _MODEL_INSTANCE is not None:
-        return _MODEL_INSTANCE
-
-    os.makedirs(settings.MODEL_DIR, exist_ok=True)
-    if os.path.exists(MODEL_PATH):
-        try:
-            _MODEL_INSTANCE = joblib.load(MODEL_PATH)
-            return _MODEL_INSTANCE
-        except Exception:
-            pass
-
-    X, y = generate_synthetic_benchmark_dataset()
-    rf = RandomForestClassifier(
-        n_estimators=100,
-        max_depth=12,
+def build_rf_classifier(
+    n_estimators: int = 200,
+    max_depth: Optional[int] = 16,
+    seed: int = 42,
+) -> RandomForestClassifier:
+    """Instantiate a deterministic Random Forest classifier for topological features."""
+    return RandomForestClassifier(
+        n_estimators=n_estimators,
+        max_depth=max_depth,
         min_samples_split=3,
         class_weight="balanced",
-        random_state=42,
-        n_jobs=-1
+        random_state=seed,
+        n_jobs=-1,
     )
-    rf.fit(X, y)
-    joblib.dump(rf, MODEL_PATH)
-    _MODEL_INSTANCE = rf
-    return _MODEL_INSTANCE
+
+
+def train_topological_rf(
+    X_train: np.ndarray,
+    y_train: np.ndarray,
+    seed: int = 42,
+    n_estimators: int = 200,
+    save_path: Optional[str] = None,
+) -> RandomForestClassifier:
+    """Train Random Forest on real/simulated waveform-derived topological vectors."""
+    rf = build_rf_classifier(n_estimators=n_estimators, seed=seed)
+    rf.fit(np.asarray(X_train, dtype=np.float32), np.asarray(y_train, dtype=np.int64))
+    if save_path:
+        out = resolve_repo_path(save_path)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        joblib.dump(rf, out)
+    return rf
+
+
+def evaluate_grouped_rf(
+    X: np.ndarray,
+    y: np.ndarray,
+    groups: np.ndarray,
+    class_names: Optional[List[str]] = None,
+    n_splits: int = 5,
+    seed: int = 42,
+    n_estimators: int = 200,
+) -> Dict[str, Any]:
+    """
+    Evaluate Topological Random Forest using StratifiedGroupKFold so windows from
+    the same recording (`groups`) never appear in both train and test folds.
+    """
+    X_arr = np.asarray(X, dtype=np.float32)
+    y_arr = np.asarray(y, dtype=np.int64)
+    g_arr = np.asarray(groups)
+
+    unique_groups_per_class = min(
+        len(np.unique(g_arr[y_arr == c])) for c in np.unique(y_arr)
+    )
+    k = max(2, min(int(n_splits), int(unique_groups_per_class)))
+    cv = StratifiedGroupKFold(n_splits=k, shuffle=True, random_state=seed)
+
+    y_true_all: List[np.ndarray] = []
+    y_pred_all: List[np.ndarray] = []
+    fold_metrics: List[Dict[str, float]] = []
+
+    for fold_idx, (tr_idx, te_idx) in enumerate(cv.split(X_arr, y_arr, g_arr)):
+        # Verify zero group leakage
+        assert set(g_arr[tr_idx]).isdisjoint(set(g_arr[te_idx])), "Group leakage detected!"
+        clf = build_rf_classifier(n_estimators=n_estimators, seed=seed + fold_idx)
+        clf.fit(X_arr[tr_idx], y_arr[tr_idx])
+        preds = clf.predict(X_arr[te_idx])
+
+        y_true_all.append(y_arr[te_idx])
+        y_pred_all.append(preds)
+        fold_metrics.append({
+            "fold": fold_idx,
+            "accuracy": float(accuracy_score(y_arr[te_idx], preds)),
+            "f1_macro": float(f1_score(y_arr[te_idx], preds, average="macro", zero_division=0)),
+        })
+
+    y_true = np.concatenate(y_true_all)
+    y_pred = np.concatenate(y_pred_all)
+    cm = confusion_matrix(y_true, y_pred).tolist()
+
+    return {
+        "model": "TopoAE_RandomForest",
+        "cv_strategy": f"StratifiedGroupKFold(n_splits={k})",
+        "accuracy": round(float(accuracy_score(y_true, y_pred)), 4),
+        "precision_macro": round(float(precision_score(y_true, y_pred, average="macro", zero_division=0)), 4),
+        "recall_macro": round(float(recall_score(y_true, y_pred, average="macro", zero_division=0)), 4),
+        "f1_macro": round(float(f1_score(y_true, y_pred, average="macro", zero_division=0)), 4),
+        "confusion_matrix": cm,
+        "fold_metrics": fold_metrics,
+        "n_windows": int(len(y_arr)),
+        "n_groups": int(len(np.unique(g_arr))),
+        "class_names": class_names or [str(c) for c in sorted(np.unique(y_arr))],
+    }
+
+
+def predict_bridge_condition(
+    model: RandomForestClassifier,
+    v_topo: np.ndarray,
+    class_names: List[str],
+) -> Dict[str, Any]:
+    """Predict bridge condition state and class probabilities from a topological vector."""
+    vec = np.asarray(v_topo, dtype=np.float32).reshape(1, -1)
+    probs = model.predict_proba(vec)[0]
+    pred_idx = int(np.argmax(probs))
+    return {
+        "predicted_label": int(model.classes_[pred_idx]),
+        "predicted_state": class_names[pred_idx] if pred_idx < len(class_names) else str(model.classes_[pred_idx]),
+        "confidence": float(probs[pred_idx]),
+        "class_probabilities": {
+            (class_names[i] if i < len(class_names) else str(model.classes_[i])): float(probs[i])
+            for i in range(len(probs))
+        },
+    }
+
+
+# ------------------------------------------------------------------------------
+# Legacy API Stubs (no synthetic Gaussian blob generation)
+# ------------------------------------------------------------------------------
 
 def evaluate_rf_classifier() -> Dict[str, Any]:
     """
-    Performs 5-fold cross-validation and returns comprehensive classification metrics.
+    [LEGACY] Disabled synthetic-Gaussian-blob evaluation.
+    Use `evaluate_grouped_rf(X_topo, y, groups)` with waveform-extracted features.
     """
-    X, y = generate_synthetic_benchmark_dataset()
-    rf = RandomForestClassifier(
-        n_estimators=100,
-        max_depth=12,
-        min_samples_split=3,
-        class_weight="balanced",
-        random_state=42
+    raise RuntimeError(
+        "[LEGACY] Synthetic-Gaussian-blob training/evaluation has been removed. "
+        "Run `evaluate_grouped_rf` on waveform-extracted features via the Stage 2 pipeline."
     )
-    cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
-    scoring = ["accuracy", "precision_macro", "recall_macro", "f1_macro"]
-    scores = cross_validate(rf, X, y, cv=cv, scoring=scoring)
 
-    return {
-        "accuracy": float(np.mean(scores["test_accuracy"])),
-        "precision_macro": float(np.mean(scores["test_precision_macro"])),
-        "recall_macro": float(np.mean(scores["test_recall_macro"])),
-        "f1_macro": float(np.mean(scores["test_f1_macro"])),
-        "n_estimators": 100,
-        "n_samples": int(len(y)),
-        "classes": CRACK_CLASSES
-    }
 
-def predict_crack_mode(v_topo: np.ndarray, entropy_h0: float = 0.8, entropy_h1: float = 0.7) -> Dict[str, Any]:
-    """
-    Predicts the structural crack fracture mode and precursor damage index from a 128-dim topological feature vector.
-    """
-    model = train_or_load_rf_classifier()
-    vec = np.asarray(v_topo, dtype=np.float32).reshape(1, -1)
-    
-    # Predict probabilities
-    probs = model.predict_proba(vec)[0]
-    pred_idx = int(np.argmax(probs))
-    pred_label = CRACK_CLASSES[pred_idx]
-    confidence = float(probs[pred_idx])
-    
-    # Compute Composite Damage Precursor Index (CDPI) [0.0 - 1.0]
-    # CDPI weights topological entropy, confidence, and shear/mixed severity
-    severity_weight = 0.6 if pred_idx == 0 else (0.85 if pred_idx == 1 else 0.95)
-    cdpi = float(np.clip(
-        0.35 * confidence + 0.35 * severity_weight + 0.15 * (entropy_h0 / 1.5) + 0.15 * (entropy_h1 / 1.5),
-        0.0,
-        1.0
-    ))
-    
-    # Estimated precursor lead time in milliseconds based on acoustic emission energy and dynamics
-    lead_time_ms = float(np.round(340.0 * (1.1 - 0.2 * (cdpi - 0.5)), 1))
-    
-    prob_dict = {CRACK_CLASSES[i]: float(probs[i]) for i in range(len(CRACK_CLASSES))}
-    
-    return {
-        "crack_mode": pred_label,
-        "confidence": float(confidence),
-        "cdpi_score": float(cdpi),
-        "lead_time_ms": float(lead_time_ms),
-        "class_probabilities": prob_dict
-    }
+def predict_crack_mode(v_topo: np.ndarray, entropy_h0: float = 0.0, entropy_h1: float = 0.0) -> Dict[str, Any]:
+    """[LEGACY] Disabled without a waveform-trained bridge model."""
+    raise RuntimeError(
+        "[LEGACY] predict_crack_mode (with synthetic Gaussian blobs and hardcoded 340 ms lead time) "
+        "has been disabled. Use `predict_bridge_condition` with a waveform-trained model."
+    )

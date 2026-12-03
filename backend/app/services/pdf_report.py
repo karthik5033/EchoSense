@@ -1,3 +1,4 @@
+# [LEGACY - Smartphone AE PDF Report service; excluded from bridge-pivot research CLI scope]
 import io
 from datetime import datetime, timezone
 from typing import Dict, Any, Optional

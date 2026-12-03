@@ -1,14 +1,26 @@
+"""
+[LEGACY - Smartphone / Acoustic Emission Benchmark Loader]
+
+This module is retained ONLY for backwards compatibility with the original
+smartphone/piezo acoustic emission (Siracusano & D'Angela) synthetic burst loader.
+For bridge vibration monitoring, use `app.data.load_vibration_dataset`.
+"""
+
 import os
 import json
 import uuid
+import warnings
 import numpy as np
+from typing import Any, Dict
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 from app.core.config import settings
 from app.models.project import Project
 from app.models.signal import Signal, EventSlice
 
+LEGACY_AE_LOADER = True
 BENCHMARKS_DIR = os.path.join(settings.DATASET_DIR, "benchmarks")
+
 
 def generate_synthetic_ae_burst(
     duration_sec: float = 0.01,
@@ -18,8 +30,14 @@ def generate_synthetic_ae_burst(
     damping_factor: float = 600.0
 ) -> np.ndarray:
     """
-    Simulates a realistic transient acoustic emission burst (exponential rise & decay with carrier frequency).
+    [LEGACY - SYNTHETIC AE] Simulates a transient acoustic emission burst.
+    Kept behind legacy mode for backwards compatibility.
     """
+    warnings.warn(
+        "generate_synthetic_ae_burst is [LEGACY] smartphone/AE code; use app.data.beam_simulator for bridge vibration.",
+        DeprecationWarning,
+        stacklevel=2,
+    )
     n_pts = int(duration_sec * sample_rate)
     t = np.linspace(0, duration_sec, n_pts, endpoint=False)
     
@@ -35,7 +53,19 @@ def generate_synthetic_ae_burst(
     signal = peak_amp * envelope * carrier + noise
     return signal.astype(np.float32)
 
-async def import_academic_benchmarks(session: AsyncSession) -> Dict[str, Any]:
+async def import_academic_benchmarks(
+    session: AsyncSession,
+    legacy_ae_mode: bool = False,
+) -> Dict[str, Any]:
+    """
+    [LEGACY] Imports synthetic Siracusano & D'Angela AE benchmarks into the database.
+    Requires `legacy_ae_mode=True` unless invoked via legacy API compatibility paths.
+    """
+    if not legacy_ae_mode:
+        raise PermissionError(
+            "import_academic_benchmarks is [LEGACY - Smartphone AE] and disabled by default. "
+            "Pass legacy_ae_mode=True to run the legacy AE loader."
+        )
     os.makedirs(BENCHMARKS_DIR, exist_ok=True)
     
     # 1. Ensure Siracusano & D'Angela Projects exist

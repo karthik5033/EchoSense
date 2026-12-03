@@ -1,3 +1,4 @@
+# [LEGACY - Smartphone AE TDoA API route; excluded from bridge-pivot research CLI scope]
 import numpy as np
 from typing import Dict, List, Optional, Any
 from fastapi import APIRouter, Depends, Query, Body, HTTPException

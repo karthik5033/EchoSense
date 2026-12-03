@@ -1,13 +1,23 @@
-import os
+"""
+1D Residual CNN Baseline for Bridge Vibration Classification (Stage 2).
+
+Trained and evaluated strictly on actual bridge vibration windows (Z24 or SYNTHETIC
+Euler-Bernoulli beam) using grouped splits.
+
+Removed from legacy prototype:
+- `generate_synthetic_waveforms()` (unseeded 50-180 kHz acoustic burst generator)
+"""
+
+from __future__ import annotations
+
+from typing import Any, Dict, List, Optional
+
+import numpy as np
 import torch
 import torch.nn as nn
 import torch.optim as optim
-import numpy as np
-from typing import Dict, Any, Tuple
-from app.core.config import settings
+from sklearn.metrics import accuracy_score, confusion_matrix, f1_score, precision_score, recall_score
 
-CNN_MODEL_PATH = os.path.join(settings.MODEL_DIR, "cnn_baseline_v1.pt")
-CLASSES = ["Tensile Micro-Crack", "Shear Interface Slip", "Mixed Fracture"]
 
 class ResidualBlock1D(nn.Module):
     def __init__(self, in_channels: int, out_channels: int, stride: int = 1):
@@ -15,7 +25,7 @@ class ResidualBlock1D(nn.Module):
         self.conv1 = nn.Conv1d(in_channels, out_channels, kernel_size=7, stride=stride, padding=3)
         self.bn1 = nn.BatchNorm1d(out_channels)
         self.relu = nn.ReLU(inplace=True)
-        self.dropout = nn.Dropout(0.3)
+        self.dropout = nn.Dropout(0.25)
         self.conv2 = nn.Conv1d(out_channels, out_channels, kernel_size=7, stride=1, padding=3)
         self.bn2 = nn.BatchNorm1d(out_channels)
 
@@ -23,7 +33,7 @@ class ResidualBlock1D(nn.Module):
         if stride != 1 or in_channels != out_channels:
             self.shortcut = nn.Sequential(
                 nn.Conv1d(in_channels, out_channels, kernel_size=1, stride=stride),
-                nn.BatchNorm1d(out_channels)
+                nn.BatchNorm1d(out_channels),
             )
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
@@ -34,160 +44,113 @@ class ResidualBlock1D(nn.Module):
         out += res
         return self.relu(out)
 
-class AcousticEmission1DCNN(nn.Module):
-    """
-    4-Layer 1D Deep Convolutional Neural Network with Residual Connections
-    for end-to-end acoustic emission crack mode classification from raw waveforms.
-    """
-    def __init__(self, num_classes: int = 3):
+
+class Vibration1DCNN(nn.Module):
+    """4-layer 1D Residual CNN operating on raw vibration windows."""
+
+    def __init__(self, num_classes: int = 4):
         super().__init__()
-        # Initial stem
         self.stem = nn.Sequential(
             nn.Conv1d(1, 32, kernel_size=15, stride=2, padding=7),
             nn.BatchNorm1d(32),
             nn.ReLU(inplace=True),
             nn.MaxPool1d(2),
-            nn.Dropout(0.3)
+            nn.Dropout(0.2),
         )
-        # Residual stages
         self.layer1 = ResidualBlock1D(32, 64, stride=2)
         self.layer2 = ResidualBlock1D(64, 128, stride=2)
-        
-        # Classification head
         self.gap = nn.AdaptiveAvgPool1d(1)
         self.fc = nn.Sequential(
             nn.Linear(128, 64),
             nn.ReLU(inplace=True),
-            nn.Dropout(0.3),
-            nn.Linear(64, num_classes)
+            nn.Dropout(0.25),
+            nn.Linear(64, num_classes),
         )
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
-        # x shape: (B, 1, L)
         feat = self.stem(x)
         feat = self.layer1(feat)
         feat = self.layer2(feat)
         pooled = self.gap(feat).squeeze(-1)
-        logits = self.fc(pooled)
-        return logits
+        return self.fc(pooled)
 
-_CNN_MODEL_INSTANCE: AcousticEmission1DCNN | None = None
 
-def generate_synthetic_waveforms(n_per_class: int = 100, seq_len: int = 2048) -> Tuple[torch.Tensor, torch.Tensor]:
-    """
-    Generates synthetic representative raw acoustic bursts for Tensile, Shear, and Mixed modes.
-    """
-    t = np.linspace(0, 0.004, seq_len)
-    X = []
-    y = []
+# Alias preserved for backwards-compatible imports
+AcousticEmission1DCNN = Vibration1DCNN
 
-    for _ in range(n_per_class):
-        # Tensile: rapid rise, high frequency carrier (160 kHz), fast exponential decay
-        decay_t = np.exp(-t / 0.0004)
-        carrier_t = np.sin(2 * np.pi * np.random.uniform(140000, 180000) * t)
-        noise = np.random.normal(0, 0.05, seq_len)
-        sig = decay_t * carrier_t + noise
-        X.append(sig / np.max(np.abs(sig)))
-        y.append(0)
 
-        # Shear: slower rise, lower frequency carrier (60 kHz), reverberant tail
-        decay_s = np.exp(-t / 0.0015)
-        carrier_s = np.sin(2 * np.pi * np.random.uniform(50000, 75000) * t)
-        noise = np.random.normal(0, 0.05, seq_len)
-        sig = decay_s * carrier_s + noise
-        X.append(sig / np.max(np.abs(sig)))
-        y.append(1)
+def _normalize_windows_tensor(windows: np.ndarray) -> torch.Tensor:
+    arr = np.asarray(windows, dtype=np.float32)
+    if arr.ndim == 1:
+        arr = arr[None, :]
+    peaks = np.max(np.abs(arr), axis=1, keepdims=True)
+    peaks = np.where(peaks > 1e-8, peaks, 1.0)
+    return torch.tensor((arr / peaks)[:, np.newaxis, :], dtype=torch.float32)
 
-        # Mixed: dual frequency burst (mixed high & low frequencies)
-        decay_m = np.exp(-t / 0.0008)
-        carrier_m = 0.6 * np.sin(2 * np.pi * 150000 * t) + 0.4 * np.sin(2 * np.pi * 65000 * t)
-        noise = np.random.normal(0, 0.05, seq_len)
-        sig = decay_m * carrier_m + noise
-        X.append(sig / np.max(np.abs(sig)))
-        y.append(2)
 
-    X_arr = np.array(X, dtype=np.float32)[:, np.newaxis, :] # (N, 1, 2048)
-    y_arr = np.array(y, dtype=np.int64)
-    return torch.tensor(X_arr), torch.tensor(y_arr)
+def train_and_eval_cnn(
+    X_train: np.ndarray,
+    y_train: np.ndarray,
+    X_test: np.ndarray,
+    y_test: np.ndarray,
+    num_classes: int,
+    class_names: Optional[List[str]] = None,
+    epochs: int = 15,
+    batch_size: int = 64,
+    lr: float = 1.5e-3,
+    seed: int = 42,
+) -> Dict[str, Any]:
+    """Train 1D-CNN on vibration train split and evaluate on held-out grouped test split."""
+    torch.manual_seed(seed)
+    np.random.seed(seed)
 
-def train_or_load_cnn_model() -> AcousticEmission1DCNN:
-    """
-    Loads saved PyTorch checkpoint or trains a new 1D CNN model.
-    """
-    global _CNN_MODEL_INSTANCE
-    if _CNN_MODEL_INSTANCE is not None:
-        return _CNN_MODEL_INSTANCE
+    X_tr_t = _normalize_windows_tensor(X_train)
+    y_tr_t = torch.tensor(np.asarray(y_train, dtype=np.int64))
+    X_te_t = _normalize_windows_tensor(X_test)
+    y_te = np.asarray(y_test, dtype=np.int64)
 
-    os.makedirs(settings.MODEL_DIR, exist_ok=True)
-    model = AcousticEmission1DCNN(num_classes=3)
+    gen = torch.Generator().manual_seed(seed)
+    loader = torch.utils.data.DataLoader(
+        torch.utils.data.TensorDataset(X_tr_t, y_tr_t),
+        batch_size=min(batch_size, len(X_tr_t)),
+        shuffle=True,
+        generator=gen,
+    )
 
-    if os.path.exists(CNN_MODEL_PATH):
-        try:
-            state = torch.load(CNN_MODEL_PATH, map_location="cpu")
-            model.load_state_dict(state)
-            model.eval()
-            _CNN_MODEL_INSTANCE = model
-            return _CNN_MODEL_INSTANCE
-        except Exception:
-            pass
-
-    # Quick training to convergence
-    X_train, y_train = generate_synthetic_waveforms(n_per_class=80)
-    optimizer = optim.Adam(model.parameters(), lr=1e-3, weight_decay=1e-4)
+    model = Vibration1DCNN(num_classes=num_classes)
+    optimizer = optim.AdamW(model.parameters(), lr=lr, weight_decay=1e-4)
     criterion = nn.CrossEntropyLoss()
-    scheduler = optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=15)
+    scheduler = optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=max(1, epochs))
 
     model.train()
-    dataset = torch.utils.data.TensorDataset(X_train, y_train)
-    loader = torch.utils.data.DataLoader(dataset, batch_size=32, shuffle=True)
-
-    for epoch in range(12):
+    for _ in range(epochs):
         for bx, by in loader:
             optimizer.zero_grad()
-            out = model(bx)
-            loss = criterion(out, by)
+            loss = criterion(model(bx), by)
             loss.backward()
             optimizer.step()
         scheduler.step()
 
-    torch.save(model.state_dict(), CNN_MODEL_PATH)
     model.eval()
-    _CNN_MODEL_INSTANCE = model
-    return _CNN_MODEL_INSTANCE
-
-def predict_cnn_waveform(waveform: np.ndarray) -> Dict[str, Any]:
-    """
-    Evaluates 1D CNN model on a raw waveform segment.
-    """
-    model = train_or_load_cnn_model()
-    model.eval()
-
-    # Ensure shape is (1, 1, 2048)
-    if len(waveform) < 2048:
-        padded = np.pad(waveform, (0, 2048 - len(waveform)), mode='constant')
-    else:
-        padded = waveform[:2048]
-
-    # Normalize amplitude
-    max_val = np.max(np.abs(padded))
-    if max_val > 0:
-        padded = padded / max_val
-
-    inp = torch.tensor(padded, dtype=torch.float32).unsqueeze(0).unsqueeze(0)
-
     with torch.no_grad():
-        logits = model(inp)
-        probs = torch.softmax(logits, dim=-1).squeeze(0).numpy()
-
-    pred_idx = int(np.argmax(probs))
-    pred_label = CLASSES[pred_idx]
-    confidence = float(probs[pred_idx])
+        logits = model(X_te_t)
+        preds = logits.argmax(dim=-1).cpu().numpy()
 
     return {
-        "model": "1D Residual CNN Baseline (PyTorch)",
-        "crack_mode": pred_label,
-        "confidence": float(round(confidence, 4)),
-        "class_probabilities": {
-            CLASSES[i]: float(round(probs[i], 4)) for i in range(len(CLASSES))
-        }
+        "model": "1D_Residual_CNN",
+        "accuracy": round(float(accuracy_score(y_te, preds)), 4),
+        "precision_macro": round(float(precision_score(y_te, preds, average="macro", zero_division=0)), 4),
+        "recall_macro": round(float(recall_score(y_te, preds, average="macro", zero_division=0)), 4),
+        "f1_macro": round(float(f1_score(y_te, preds, average="macro", zero_division=0)), 4),
+        "confusion_matrix": confusion_matrix(y_te, preds).tolist(),
+        "class_names": class_names or [str(c) for c in range(num_classes)],
+        "trained_model": model,
     }
+
+
+def predict_cnn_waveform(waveform: np.ndarray) -> Dict[str, Any]:
+    """[LEGACY] Disabled without a waveform-trained bridge model."""
+    raise RuntimeError(
+        "[LEGACY] Synthetic AE burst 1D-CNN checkpoint loading was removed. "
+        "Train and evaluate via `train_and_eval_cnn` on actual vibration waveforms."
+    )

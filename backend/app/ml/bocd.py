@@ -51,7 +51,7 @@ class BOCDetector:
         scale = np.maximum(scale, 1e-6)
 
         pred_probs = sp_stats.t.pdf(x, df=df, loc=loc, scale=scale)
-        pred_probs = np.maximum(pred_probs, 1e-12)
+        pred_probs = np.maximum(pred_probs, 1e-300)
 
         # 2. Calculate growth probabilities
         growth_probs = self.R * pred_probs * (1.0 - self.hazard)
@@ -107,9 +107,15 @@ class BOCDetector:
             self.alpha_params = new_alpha
             self.beta_params = new_beta
 
-        cp_normalized = float(self.R[0])
+        # Under constant hazard H, P(r_t=0) == H identically; Adams & MacKay (2007)
+        # changepoint alarms are signaled by posterior mass collapsing onto short
+        # run lengths (r_t <= 3) after the initial warm-up period.
         map_rl = int(np.argmax(self.R))
-        is_alarm = bool(cp_normalized >= self.alarm_threshold)
+        if self.step_count >= 5:
+            cp_normalized = float(np.sum(self.R[: min(4, len(self.R))]))
+        else:
+            cp_normalized = float(self.R[0])
+        is_alarm = bool(self.step_count >= 5 and cp_normalized >= self.alarm_threshold)
 
         self.history_changepoint_probs.append(round(cp_normalized, 4))
         self.history_map_run_lengths.append(map_rl)

@@ -1,13 +1,33 @@
+"""
+[LEGACY - Smartphone Acoustic Emission Metadata Loader]
+
+Extracts WAV/raw audio metadata for the legacy smartphone/piezo AE workflow.
+For bridge vibration monitoring, use `app.data.load_vibration_dataset`.
+"""
+
 import os
 import math
 import wave
+import warnings
 import numpy as np
 from typing import Dict, Any, List
 
-def extract_signal_metadata(file_path: str) -> Dict[str, Any]:
+LEGACY_SMARTPHONE_METADATA_LOADER = True
+
+
+def extract_signal_metadata(file_path: str, legacy_ae_mode: bool = True) -> Dict[str, Any]:
     """
-    Extracts acoustic time-series properties from audio or binary files.
+    [LEGACY] Extracts acoustic time-series properties from audio or binary files.
     """
+    if not legacy_ae_mode:
+        raise PermissionError(
+            "extract_signal_metadata is [LEGACY - Smartphone AE]. Pass legacy_ae_mode=True or use app.data."
+        )
+    warnings.warn(
+        "extract_signal_metadata is [LEGACY - Smartphone AE]; use app.data for bridge vibration.",
+        DeprecationWarning,
+        stacklevel=2,
+    )
     if not os.path.exists(file_path):
         return {
             "duration_sec": 10.0,

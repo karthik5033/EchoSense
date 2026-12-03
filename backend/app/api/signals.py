@@ -1,3 +1,4 @@
+# [LEGACY - Smartphone AE API route; excluded from bridge-pivot research CLI scope]
 import os
 import uuid
 import json

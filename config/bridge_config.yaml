@@ -1,0 +1,115 @@
+# ==============================================================================
+# TopoAE: A Topological Machine Learning Framework for Bridge Health Monitoring
+# and Damage Precursor Detection — Central Reproducible Configuration
+# ==============================================================================
+
+project:
+  name: "TopoAE: A Topological Machine Learning Framework for Bridge Health Monitoring and Damage Precursor Detection"
+  seed: 42
+  results_dir: "results"
+  models_dir: "storage/models"
+  legacy_ae_mode: false  # Set true ONLY to invoke legacy smartphone acoustic emission loaders
+
+data:
+  # "auto" loads Z24 if local files exist, otherwise falls back to "synthetic_beam"
+  source: "auto"
+
+  z24:
+    data_dir: "storage/datasets/z24"
+    sample_rate_hz: 100.0
+    # Default accelerometer channel indices to extract (0-indexed)
+    channels: [0]
+    window_duration_sec: 20.0
+    # Optional explicit state mapping if filenames/metadata encode scenario codes
+    healthy_keywords: ["healthy", "undamaged", "ref", "baseline", "01", "02"]
+
+  synthetic_beam:
+    label_prefix: "SYNTHETIC"
+    beam:
+      name: "SYNTHETIC_EulerBernoulli_Reference_Girder"
+      span_m: 30.0
+      width_m: 0.50
+      depth_m: 1.40
+      youngs_modulus_pa: 32.0e9       # 32 GPa concrete
+      density_kg_m3: 2450.0           # Reinforced/prestressed concrete density
+      boundary_condition: "simply_supported"  # simply_supported | cantilever | clamped_clamped
+      damping_ratio: 0.02             # 2% modal damping
+      n_modes: 4
+      sensor_position_ratio: 0.37     # x/L chosen to avoid midspan even-mode nodes
+      load_position_ratio: 0.43       # x/L excitation location
+      sample_rate_hz: 200.0           # Nyquist = 100 Hz (>2x mode 4 max ~45.8 Hz at -5 C)
+      record_duration_sec: 10.0       # 2000 samples per record (~27 fundamental cycles)
+      records_per_state: 160          # >=150 records per state, crossed independently with full temp range
+      noise_snr_db: 20.0
+      damage_zone:
+        mode: "localized"             # localized (curvature-weighted) | global
+        center_ratio: 0.40            # Damage centered at 0.40 * L
+        width_ratio: 0.15             # 15% of span affected
+      damage_stages:
+        - name: "SYNTHETIC_HEALTHY"
+          label_id: 0
+          stiffness_reduction_ratio: 0.00
+        - name: "SYNTHETIC_MINOR_10PCT"
+          label_id: 1
+          stiffness_reduction_ratio: 0.10
+        - name: "SYNTHETIC_MODERATE_25PCT"
+          label_id: 2
+          stiffness_reduction_ratio: 0.25
+        - name: "SYNTHETIC_SEVERE_45PCT"
+          label_id: 3
+          stiffness_reduction_ratio: 0.45
+      temperature_variation:
+        enabled: true
+        reference_temp_c: 20.0
+        ambient_range_c: [-5.0, 35.0]
+        modulus_temp_coeff_per_c: -0.0025    # -0.25% per deg C above/below ref
+        freeze_stiffening_per_c: 0.012       # +1.2% per deg C below 0 C (asphalt/deck freeze effect)
+
+signal_pipeline:
+  bandpass_low_hz: 0.5
+  bandpass_high_hz: 60.0              # Safely above mode 4 (~45.8 Hz max) and well below Nyquist (100 Hz)
+  filter_order: 4
+  window_size_samples: 512
+  window_step_samples: 256
+  takens:
+    max_delay: 40
+    max_dimension: 6
+    max_cloud_points: 120
+  bocd:
+    hazard_lambda: 50.0
+    alarm_threshold: 0.65
+
+fleet:
+  nbi_data_dir: "storage/datasets/nbi"
+  n_clusters: 4
+  test_size: 0.2
+
+target_bridge:
+  name: "Target_Reference_Bridge_Span30m"
+  span_m: 30.0
+  deck_width_m: 10.5
+  girder_spacing_m: 2.6
+  n_girders: 4
+  slab_thickness_m: 0.22
+  girder_area_m2: 0.55
+  girder_inertia_m4: 0.095
+  girder_depth_m: 1.40
+  concrete_density_kg_m3: 2450.0
+  asphalt_thickness_m: 0.08
+  asphalt_density_kg_m3: 2300.0
+  fc_mpa: 35.0
+  fy_mpa: 415.0
+  steel_area_mm2: 6400.0
+  effective_depth_mm: 1280.0
+  design_vehicle: "HL93_TRUCK_LANE"
+  dynamic_load_allowance: 0.33
+  current_adt: 12000
+  truck_fraction: 0.15
+
+deterioration:
+  horizon_years: 50
+  traffic_growth_rates: [0.00, 0.02, 0.05]
+  condition_capacity_factors:
+    good: 1.00
+    fair: 0.85
+    poor: 0.65
