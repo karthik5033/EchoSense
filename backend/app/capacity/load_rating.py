@@ -179,27 +179,61 @@ def evaluate_bridge_capacity_with_sensitivity(
             "max": round(float(np.max(vals)), 3),
         }
 
-    # NBI Sanity check (FHWA Recording & Coding Guide Items 064 & 066 in metric tons)
+    # NBI Sanity check (FHWA Recording & Coding Guide 1995, Items 064 & 066):
+    # Metric NBI codes Operating (064) and Inventory (066) as 3-digit metric tons * 10
+    # (e.g., 962 -> 96.2 t, 572 -> 57.2 t) for the MS 18 (HS 20-44) 32.66-t truck.
+    # Therefore RF = Item_tons / 32.66.
     nbi_op_t = float(bridge_cfg.get("nbi_operating_rating_tons", 96.2))
     nbi_inv_t = float(bridge_cfg.get("nbi_inventory_rating_tons", 57.2))
     nbi_rf_op = round(nbi_op_t / HS20_GVW_METRIC_TONS, 3)
     nbi_rf_inv = round(nbi_inv_t / HS20_GVW_METRIC_TONS, 3)
 
-    # Traffic & heavy-truck growth margin
+    # CALIBRATED_SECTION_SCENARIO: solve plastic_section_modulus_z_m3 at current
+    # condition_capacity_factor so RF_inv matches NBI Item 066 (rf_inv == nbi_rf_inv).
+    req_phi_mn = (1.75 * nbi_rf_inv * baseline["m_live_ll_im_knm"]) + (
+        1.25 * baseline["m_dc_knm"] + 1.50 * baseline["m_dw_knm"]
+    )
+    fy_mpa = float(bridge_cfg["steel_fy_mpa"])
+    comp_f = float(bridge_cfg.get("composite_moment_factor", 1.25))
+    cal_z_m3 = req_phi_mn / (fy_mpa * comp_f * float(condition_capacity_factor) * 1000.0)
+    calibrated = compute_girder_rating(
+        span_m=span_m,
+        girder_spacing_m=float(bridge_cfg["girder_spacing_m"]),
+        slab_thickness_m=float(bridge_cfg["slab_thickness_m"]),
+        concrete_density_kg_m3=conc_rho,
+        asphalt_thickness_m=asph_t,
+        asphalt_density_kg_m3=asph_rho,
+        girder_self_weight_kn_m=g_wt,
+        steel_fy_mpa=fy_mpa,
+        plastic_z_m3=cal_z_m3,
+        composite_factor=comp_f,
+        dynamic_allowance_im=float(bridge_cfg.get("dynamic_load_allowance", 0.33)),
+        condition_capacity_factor=condition_capacity_factor,
+    )
+
+    # Traffic & heavy-truck growth margin (both uncalibrated baseline & calibrated)
     op_rf_base = baseline["rf_operating"]
     inv_rf_base = baseline["rf_inventory"]
-    max_gvw_op_tons = round(HS20_GVW_METRIC_TONS * op_rf_base, 2)
-    extra_truck_weight_pct = round((op_rf_base - 1.0) * 100.0, 1)
 
     return {
         "disclaimer": "SIMPLIFIED_SINGLE_SPAN_MODEL_NOT_A_STRUCTURAL_AUDIT",
+        "uncalibrated_conclusion": (
+            "INCONCLUSIVE_UNDERESTIMATES_VS_PENNDOT: Baseline W36 section assumption (Z_x=0.022 m^3) "
+            "underestimates capacity relative to PennDOT NBI Items 064/066; only the upper sensitivity "
+            "bound approaches NBI ratings, indicating heavier/deeper composite plate girders."
+        ),
         "bridge_id": bridge_cfg.get("bridge_id", "UNKNOWN"),
         "span_m_REAL_PA_NBI": span_m,
         "design_vehicle": f"{bridge_cfg.get('design_vehicle', 'AASHTO_HS20_44')} (32.66 metric tons)",
         "condition_capacity_factor_ASSUMED": condition_capacity_factor,
         "baseline_ASSUMED_section": baseline,
+        "CALIBRATED_SECTION_SCENARIO": {
+            "calibration_target": "Solved plastic_section_modulus_z_m3 so rf_inventory == NBI Item 066 (1.751)",
+            "calibrated_plastic_z_m3": round(float(cal_z_m3), 5),
+            "ratings": calibrated,
+        },
         "sensitivity_n_combinations": len(sweep_runs),
-        "sensitivity_ranges_ASSUMED": {
+        "sensitivity_ranges_ASSUMED_uncalibrated": {
             "dead_load_moment_knm": _range_summary("m_dead_total_knm"),
             "live_load_ll_im_moment_knm": _range_summary("m_live_ll_im_knm"),
             "bending_capacity_phi_mn_knm": _range_summary("phi_mn_knm"),
@@ -207,15 +241,19 @@ def evaluate_bridge_capacity_with_sensitivity(
             "rf_operating": _range_summary("rf_operating"),
         },
         "nbi_sanity_check_REAL_PA_NBI": {
+            "fhwa_coding_guide_rule": "Items 064/066 in metric tons (xx.x t) for MS 18 / HS 20-44 (32.66 t); RF = Item_tons / 32.66",
             "nbi_item_064_operating_tons": nbi_op_t,
             "nbi_item_066_inventory_tons": nbi_inv_t,
             "nbi_implied_rf_operating_vs_hs20": nbi_rf_op,
             "nbi_implied_rf_inventory_vs_hs20": nbi_rf_inv,
         },
         "traffic_and_truck_margin": {
-            "baseline_max_permissible_gvw_tons": max_gvw_op_tons,
-            "heavier_truck_margin_pct_above_hs20": extra_truck_weight_pct,
-            "inventory_reserve_ratio": round(inv_rf_base, 3),
+            "uncalibrated_max_permissible_gvw_tons": round(HS20_GVW_METRIC_TONS * op_rf_base, 2),
+            "uncalibrated_heavier_truck_margin_pct_above_hs20": round((op_rf_base - 1.0) * 100.0, 1),
+            "calibrated_max_permissible_gvw_tons": round(HS20_GVW_METRIC_TONS * calibrated["rf_operating"], 2),
+            "calibrated_heavier_truck_margin_pct_above_hs20": round((calibrated["rf_operating"] - 1.0) * 100.0, 1),
+            "inventory_reserve_ratio_uncalibrated": round(inv_rf_base, 3),
+            "inventory_reserve_ratio_calibrated": calibrated["rf_inventory"],
             "current_adt_REAL_PA_NBI": int(bridge_cfg.get("current_adt", 0)),
             "current_truck_adt_REAL_PA_NBI": int(
                 round(float(bridge_cfg.get("current_adt", 0)) * float(bridge_cfg.get("truck_fraction", 0.0)))

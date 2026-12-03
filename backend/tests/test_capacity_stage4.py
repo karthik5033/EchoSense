@@ -17,9 +17,12 @@ def test_hs20_simply_supported_moment_and_sensitivity():
 
     cap = evaluate_bridge_capacity_with_sensitivity(cfg["target_bridge"], condition_capacity_factor=0.85)
     assert "SIMPLIFIED_SINGLE_SPAN_MODEL" in cap["disclaimer"]
-    sr = cap["sensitivity_ranges_ASSUMED"]
+    sr = cap["sensitivity_ranges_ASSUMED_uncalibrated"]
     assert sr["rf_inventory"]["min"] < sr["rf_inventory"]["median"] < sr["rf_inventory"]["max"]
     assert sr["rf_operating"]["min"] < sr["rf_operating"]["median"] < sr["rf_operating"]["max"]
+    assert cap["CALIBRATED_SECTION_SCENARIO"]["ratings"]["rf_inventory"] == pytest.approx(
+        cap["nbi_sanity_check_REAL_PA_NBI"]["nbi_implied_rf_inventory_vs_hs20"], abs=0.01
+    )
     assert cap["nbi_sanity_check_REAL_PA_NBI"]["nbi_implied_rf_operating_vs_hs20"] > 2.0
 
 

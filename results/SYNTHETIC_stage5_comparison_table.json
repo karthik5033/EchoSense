@@ -1,0 +1,232 @@
+{
+  "is_synthetic": true,
+  "dataset": "SYNTHETIC_EULER_BERNOULLI_BEAM",
+  "models_comparison_grouped_holdout": {
+    "TopoAE_RandomForest": {
+      "model": "TopoAE_RandomForest",
+      "accuracy": 0.5273,
+      "precision_macro": 0.5203,
+      "recall_macro": 0.5273,
+      "f1_macro": 0.5222,
+      "confusion_matrix": [
+        [
+          99,
+          57,
+          33,
+          3
+        ],
+        [
+          59,
+          58,
+          59,
+          16
+        ],
+        [
+          22,
+          37,
+          97,
+          36
+        ],
+        [
+          1,
+          8,
+          32,
+          151
+        ]
+      ],
+      "class_names": [
+        "SYNTHETIC_HEALTHY",
+        "SYNTHETIC_MINOR_10PCT",
+        "SYNTHETIC_MODERATE_25PCT",
+        "SYNTHETIC_SEVERE_45PCT"
+      ],
+      "n_test_windows": 768
+    },
+    "Conventional_Bridge_Features_RF_NoTDA_Ablation": {
+      "model": "Conventional_Bridge_Features_RF",
+      "accuracy": 0.8984,
+      "precision_macro": 0.8991,
+      "recall_macro": 0.8984,
+      "f1_macro": 0.8987,
+      "confusion_matrix": [
+        [
+          161,
+          31,
+          0,
+          0
+        ],
+        [
+          29,
+          157,
+          6,
+          0
+        ],
+        [
+          0,
+          7,
+          185,
+          0
+        ],
+        [
+          0,
+          0,
+          5,
+          187
+        ]
+      ],
+      "class_names": [
+        "SYNTHETIC_HEALTHY",
+        "SYNTHETIC_MINOR_10PCT",
+        "SYNTHETIC_MODERATE_25PCT",
+        "SYNTHETIC_SEVERE_45PCT"
+      ],
+      "n_test_windows": 768
+    },
+    "Hybrid_TopoAE_Plus_Conv_RF": {
+      "model": "Hybrid_TopoAE_Plus_Conv_RF",
+      "n_features": 534,
+      "accuracy": 0.8372,
+      "precision_macro": 0.8392,
+      "recall_macro": 0.8372,
+      "f1_macro": 0.8376,
+      "per_class_f1": {
+        "SYNTHETIC_HEALTHY": 0.8,
+        "SYNTHETIC_MINOR_10PCT": 0.7455,
+        "SYNTHETIC_MODERATE_25PCT": 0.8772,
+        "SYNTHETIC_SEVERE_45PCT": 0.9276
+      },
+      "confusion_matrix": [
+        [
+          150,
+          42,
+          0,
+          0
+        ],
+        [
+          33,
+          145,
+          13,
+          1
+        ],
+        [
+          0,
+          10,
+          175,
+          7
+        ],
+        [
+          0,
+          0,
+          19,
+          173
+        ]
+      ],
+      "class_names": [
+        "SYNTHETIC_HEALTHY",
+        "SYNTHETIC_MINOR_10PCT",
+        "SYNTHETIC_MODERATE_25PCT",
+        "SYNTHETIC_SEVERE_45PCT"
+      ]
+    },
+    "1D_Residual_CNN": {
+      "model": "1D_Residual_CNN",
+      "accuracy": 0.9193,
+      "precision_macro": 0.9195,
+      "recall_macro": 0.9193,
+      "f1_macro": 0.9193,
+      "confusion_matrix": [
+        [
+          165,
+          27,
+          0,
+          0
+        ],
+        [
+          31,
+          160,
+          1,
+          0
+        ],
+        [
+          0,
+          2,
+          190,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          191
+        ]
+      ],
+      "class_names": [
+        "SYNTHETIC_HEALTHY",
+        "SYNTHETIC_MINOR_10PCT",
+        "SYNTHETIC_MODERATE_25PCT",
+        "SYNTHETIC_SEVERE_45PCT"
+      ]
+    },
+    "LSTM_Sequence_Baseline": {
+      "model": "LSTM_Sequence_Baseline",
+      "accuracy": 0.9167,
+      "precision_macro": 0.9178,
+      "recall_macro": 0.9167,
+      "f1_macro": 0.9163,
+      "confusion_matrix": [
+        [
+          174,
+          18,
+          0,
+          0
+        ],
+        [
+          35,
+          152,
+          5,
+          0
+        ],
+        [
+          1,
+          4,
+          187,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          191
+        ]
+      ],
+      "class_names": [
+        "SYNTHETIC_HEALTHY",
+        "SYNTHETIC_MINOR_10PCT",
+        "SYNTHETIC_MODERATE_25PCT",
+        "SYNTHETIC_SEVERE_45PCT"
+      ]
+    },
+    "Conv1D_Autoencoder_HealthyOnly": {
+      "model": "Conv1D_Autoencoder_HealthyOnly",
+      "threshold_p95": 0.004878,
+      "baseline_mean_mse": 0.003176,
+      "baseline_std_mse": 0.000927,
+      "healthy_test_mean_mse": 0.002988,
+      "damaged_test_mean_mse": 0.00882,
+      "roc_auc": 0.8648,
+      "binary_f1": 0.74,
+      "binary_precision": 0.9772,
+      "binary_recall": 0.5955,
+      "n_test_windows": 768
+    }
+  },
+  "ablations_5fold_grouped_cv": {
+    "TopoAE_Full_4bands": 0.535,
+    "No_TDA_Conventional_Bridge_RF": 0.9065,
+    "No_Changepoint_TopoAE_RF_Classification_Only": 0.535,
+    "With_BOCD_30seed_Detection_Rate": 0.1667,
+    "TopoAE_Betti_Curves_Only": 0.5307,
+    "TopoAE_Landscapes_Only": 0.4695,
+    "TopoAE_No_RMS_Norm_tmax3p5": 0.4843
+  }
+}
