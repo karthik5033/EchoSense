@@ -1,0 +1,909 @@
+{
+  "stage": "stage3_fleet_model",
+  "is_synthetic": false,
+  "data_source": "REAL_PA_NBI_DATA",
+  "seed": 42,
+  "elapsed_sec": 133.33,
+  "id_continuity": {
+    "all_years": [
+      2010,
+      2011,
+      2012,
+      2013,
+      2014,
+      2015,
+      2016,
+      2017,
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025
+    ],
+    "year_to_year_overlap": [
+      {
+        "from_year": 2010,
+        "to_year": 2011,
+        "prev_count": 22362,
+        "curr_count": 22320,
+        "matched_bridges": 64,
+        "match_rate": 0.0029
+      },
+      {
+        "from_year": 2011,
+        "to_year": 2012,
+        "prev_count": 22320,
+        "curr_count": 22669,
+        "matched_bridges": 22031,
+        "match_rate": 0.9871
+      },
+      {
+        "from_year": 2012,
+        "to_year": 2013,
+        "prev_count": 22669,
+        "curr_count": 22660,
+        "matched_bridges": 22355,
+        "match_rate": 0.9861
+      },
+      {
+        "from_year": 2013,
+        "to_year": 2014,
+        "prev_count": 22660,
+        "curr_count": 22691,
+        "matched_bridges": 22379,
+        "match_rate": 0.9876
+      },
+      {
+        "from_year": 2014,
+        "to_year": 2015,
+        "prev_count": 22691,
+        "curr_count": 22783,
+        "matched_bridges": 22425,
+        "match_rate": 0.9883
+      },
+      {
+        "from_year": 2015,
+        "to_year": 2016,
+        "prev_count": 22783,
+        "curr_count": 22791,
+        "matched_bridges": 22518,
+        "match_rate": 0.9884
+      },
+      {
+        "from_year": 2016,
+        "to_year": 2017,
+        "prev_count": 22791,
+        "curr_count": 22779,
+        "matched_bridges": 22455,
+        "match_rate": 0.9853
+      },
+      {
+        "from_year": 2017,
+        "to_year": 2018,
+        "prev_count": 22779,
+        "curr_count": 22737,
+        "matched_bridges": 22327,
+        "match_rate": 0.9802
+      },
+      {
+        "from_year": 2018,
+        "to_year": 2019,
+        "prev_count": 22737,
+        "curr_count": 22911,
+        "matched_bridges": 22451,
+        "match_rate": 0.9874
+      },
+      {
+        "from_year": 2019,
+        "to_year": 2020,
+        "prev_count": 22911,
+        "curr_count": 22965,
+        "matched_bridges": 22661,
+        "match_rate": 0.9891
+      },
+      {
+        "from_year": 2020,
+        "to_year": 2021,
+        "prev_count": 22965,
+        "curr_count": 23166,
+        "matched_bridges": 22798,
+        "match_rate": 0.9927
+      },
+      {
+        "from_year": 2021,
+        "to_year": 2022,
+        "prev_count": 23166,
+        "curr_count": 23202,
+        "matched_bridges": 22994,
+        "match_rate": 0.9926
+      },
+      {
+        "from_year": 2022,
+        "to_year": 2023,
+        "prev_count": 23202,
+        "curr_count": 23257,
+        "matched_bridges": 23038,
+        "match_rate": 0.9929
+      },
+      {
+        "from_year": 2023,
+        "to_year": 2024,
+        "prev_count": 23257,
+        "curr_count": 23299,
+        "matched_bridges": 23095,
+        "match_rate": 0.993
+      },
+      {
+        "from_year": 2024,
+        "to_year": 2025,
+        "prev_count": 23299,
+        "curr_count": 23314,
+        "matched_bridges": 23115,
+        "match_rate": 0.9921
+      }
+    ],
+    "scheme_breaks": [
+      {
+        "break_between": "2010->2011",
+        "matched_bridges": 64,
+        "prev_count": 22362,
+        "match_rate": 0.0029
+      }
+    ],
+    "selected_consistent_years": [
+      2011,
+      2012,
+      2013,
+      2014,
+      2015,
+      2016,
+      2017,
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025
+    ]
+  },
+  "malformed_rows_skipped": [],
+  "label_crosscheck_2019_2025": {
+    "compared_rows": 162113,
+    "exact_matches": 162103,
+    "agreement_rate": 0.999938
+  },
+  "panel_summary": {
+    "years_used": [
+      2011,
+      2025
+    ],
+    "total_rows": 343511,
+    "unique_bridges": 26828,
+    "class_distribution": {
+      "Fair": 178980,
+      "Good": 104353,
+      "Poor": 60178
+    },
+    "train_rows": 274797,
+    "test_rows": 68714,
+    "train_unique_bridges": 21458,
+    "test_unique_bridges": 5370,
+    "bridge_overlap_count": 0,
+    "features_used": [
+      "bridge_age",
+      "years_since_rehab",
+      "has_rehab",
+      "MAX_SPAN_LEN_MT_048",
+      "STRUCTURE_LEN_MT_049",
+      "MAIN_UNIT_SPANS_045",
+      "DECK_WIDTH_MT_052",
+      "ADT_029",
+      "PERCENT_ADT_TRUCK_109",
+      "truck_adt",
+      "OPERATING_RATING_064",
+      "INVENTORY_RATING_066",
+      "lat_deg",
+      "lon_deg",
+      "is_culvert",
+      "STRUCTURE_KIND_043A",
+      "STRUCTURE_TYPE_043B",
+      "design_load_code"
+    ],
+    "excluded_leakage_columns": [
+      "BRIDGE_CONDITION",
+      "CULVERT_COND_062",
+      "DECK_COND_058",
+      "LOWEST_RATING",
+      "SUBSTRUCTURE_COND_060",
+      "SUFFICIENCY_RATING",
+      "SUPERSTRUCTURE_COND_059",
+      "condition_label",
+      "condition_state",
+      "lowest_rating"
+    ]
+  },
+  "deterioration_transitions_summary": {
+    "is_synthetic": false,
+    "data_source": "REAL_PA_NBI_DATA",
+    "total_consecutive_transitions": 316609,
+    "natural_deterioration_rows": 308527,
+    "intervention_rows_total": 8082,
+    "rating_improved_rows": 6311,
+    "reconstructed_changed_rows": 3028,
+    "intervention_fraction": 0.0255
+  },
+  "classification_models": {
+    "Age_Only_Baseline": {
+      "model": "Age_Only_Baseline",
+      "accuracy": 0.5778,
+      "precision_macro": 0.5672,
+      "recall_macro": 0.6133,
+      "f1_macro": 0.5681,
+      "per_class": {
+        "Good": {
+          "precision": 0.6298,
+          "recall": 0.7753,
+          "f1": 0.695
+        },
+        "Fair": {
+          "precision": 0.7044,
+          "recall": 0.4506,
+          "f1": 0.5496
+        },
+        "Poor": {
+          "precision": 0.3674,
+          "recall": 0.6138,
+          "f1": 0.4596
+        }
+      },
+      "confusion_matrix": [
+        [
+          16185,
+          3063,
+          1627
+        ],
+        [
+          8570,
+          16131,
+          11099
+        ],
+        [
+          943,
+          3706,
+          7390
+        ]
+      ],
+      "class_names": [
+        "Good",
+        "Fair",
+        "Poor"
+      ]
+    },
+    "Decision_Tree": {
+      "model": "Decision_Tree",
+      "accuracy": 0.6706,
+      "precision_macro": 0.6519,
+      "recall_macro": 0.6923,
+      "f1_macro": 0.6614,
+      "per_class": {
+        "Good": {
+          "precision": 0.7453,
+          "recall": 0.7669,
+          "f1": 0.7559
+        },
+        "Fair": {
+          "precision": 0.7426,
+          "recall": 0.602,
+          "f1": 0.665
+        },
+        "Poor": {
+          "precision": 0.4679,
+          "recall": 0.7079,
+          "f1": 0.5634
+        }
+      },
+      "confusion_matrix": [
+        [
+          16008,
+          4164,
+          703
+        ],
+        [
+          5260,
+          21553,
+          8987
+        ],
+        [
+          210,
+          3307,
+          8522
+        ]
+      ],
+      "class_names": [
+        "Good",
+        "Fair",
+        "Poor"
+      ],
+      "delta_acc_vs_age_only": 0.0928,
+      "delta_f1_vs_age_only": 0.0933,
+      "fit_eval_sec": 4.54
+    },
+    "kNN_k15": {
+      "model": "kNN_k15",
+      "accuracy": 0.6903,
+      "precision_macro": 0.6665,
+      "recall_macro": 0.6502,
+      "f1_macro": 0.6571,
+      "per_class": {
+        "Good": {
+          "precision": 0.7334,
+          "recall": 0.7305,
+          "f1": 0.7319
+        },
+        "Fair": {
+          "precision": 0.7007,
+          "recall": 0.7364,
+          "f1": 0.7181
+        },
+        "Poor": {
+          "precision": 0.5653,
+          "recall": 0.4838,
+          "f1": 0.5214
+        }
+      },
+      "confusion_matrix": [
+        [
+          15249,
+          5364,
+          262
+        ],
+        [
+          5222,
+          26362,
+          4216
+        ],
+        [
+          321,
+          5894,
+          5824
+        ]
+      ],
+      "class_names": [
+        "Good",
+        "Fair",
+        "Poor"
+      ],
+      "delta_acc_vs_age_only": 0.1125,
+      "delta_f1_vs_age_only": 0.089,
+      "fit_eval_sec": 35.85
+    },
+    "Naive_Bayes": {
+      "model": "Naive_Bayes",
+      "accuracy": 0.4463,
+      "precision_macro": 0.5274,
+      "recall_macro": 0.5527,
+      "f1_macro": 0.4248,
+      "per_class": {
+        "Good": {
+          "precision": 0.4222,
+          "recall": 0.9153,
+          "f1": 0.5778
+        },
+        "Fair": {
+          "precision": 0.74,
+          "recall": 0.1101,
+          "f1": 0.1917
+        },
+        "Poor": {
+          "precision": 0.4201,
+          "recall": 0.6326,
+          "f1": 0.5049
+        }
+      },
+      "confusion_matrix": [
+        [
+          19107,
+          782,
+          986
+        ],
+        [
+          22333,
+          3942,
+          9525
+        ],
+        [
+          3820,
+          603,
+          7616
+        ]
+      ],
+      "class_names": [
+        "Good",
+        "Fair",
+        "Poor"
+      ],
+      "delta_acc_vs_age_only": -0.1315,
+      "delta_f1_vs_age_only": -0.1433,
+      "fit_eval_sec": 0.48
+    },
+    "Logistic_Regression": {
+      "model": "Logistic_Regression",
+      "accuracy": 0.6716,
+      "precision_macro": 0.6557,
+      "recall_macro": 0.7099,
+      "f1_macro": 0.6664,
+      "per_class": {
+        "Good": {
+          "precision": 0.7188,
+          "recall": 0.8082,
+          "f1": 0.7609
+        },
+        "Fair": {
+          "precision": 0.7662,
+          "recall": 0.5627,
+          "f1": 0.6489
+        },
+        "Poor": {
+          "precision": 0.482,
+          "recall": 0.7587,
+          "f1": 0.5895
+        }
+      },
+      "confusion_matrix": [
+        [
+          16872,
+          3533,
+          470
+        ],
+        [
+          6308,
+          20145,
+          9347
+        ],
+        [
+          292,
+          2613,
+          9134
+        ]
+      ],
+      "class_names": [
+        "Good",
+        "Fair",
+        "Poor"
+      ],
+      "delta_acc_vs_age_only": 0.0938,
+      "delta_f1_vs_age_only": 0.0983,
+      "fit_eval_sec": 24.25
+    },
+    "Bagging_DT": {
+      "model": "Bagging_DT",
+      "accuracy": 0.7121,
+      "precision_macro": 0.6893,
+      "recall_macro": 0.7207,
+      "f1_macro": 0.7002,
+      "per_class": {
+        "Good": {
+          "precision": 0.7728,
+          "recall": 0.7851,
+          "f1": 0.7789
+        },
+        "Fair": {
+          "precision": 0.7605,
+          "recall": 0.6719,
+          "f1": 0.7134
+        },
+        "Poor": {
+          "precision": 0.5347,
+          "recall": 0.7051,
+          "f1": 0.6082
+        }
+      },
+      "confusion_matrix": [
+        [
+          16390,
+          4184,
+          301
+        ],
+        [
+          4660,
+          24053,
+          7087
+        ],
+        [
+          158,
+          3392,
+          8489
+        ]
+      ],
+      "class_names": [
+        "Good",
+        "Fair",
+        "Poor"
+      ],
+      "delta_acc_vs_age_only": 0.1343,
+      "delta_f1_vs_age_only": 0.1321,
+      "fit_eval_sec": 21.95
+    },
+    "Boosting_HistGB": {
+      "model": "Boosting_HistGB",
+      "accuracy": 0.7169,
+      "precision_macro": 0.6959,
+      "recall_macro": 0.7397,
+      "f1_macro": 0.7091,
+      "per_class": {
+        "Good": {
+          "precision": 0.7629,
+          "recall": 0.8036,
+          "f1": 0.7827
+        },
+        "Fair": {
+          "precision": 0.7839,
+          "recall": 0.65,
+          "f1": 0.7107
+        },
+        "Poor": {
+          "precision": 0.5409,
+          "recall": 0.7656,
+          "f1": 0.6339
+        }
+      },
+      "confusion_matrix": [
+        [
+          16775,
+          3759,
+          341
+        ],
+        [
+          5046,
+          23271,
+          7483
+        ],
+        [
+          167,
+          2655,
+          9217
+        ]
+      ],
+      "class_names": [
+        "Good",
+        "Fair",
+        "Poor"
+      ],
+      "delta_acc_vs_age_only": 0.1391,
+      "delta_f1_vs_age_only": 0.141,
+      "fit_eval_sec": 17.2
+    },
+    "Random_Forest": {
+      "model": "Random_Forest",
+      "accuracy": 0.7133,
+      "precision_macro": 0.6922,
+      "recall_macro": 0.7305,
+      "f1_macro": 0.7041,
+      "per_class": {
+        "Good": {
+          "precision": 0.773,
+          "recall": 0.788,
+          "f1": 0.7805
+        },
+        "Fair": {
+          "precision": 0.7705,
+          "recall": 0.6593,
+          "f1": 0.7106
+        },
+        "Poor": {
+          "precision": 0.5332,
+          "recall": 0.7441,
+          "f1": 0.6212
+        }
+      },
+      "confusion_matrix": [
+        [
+          16450,
+          4106,
+          319
+        ],
+        [
+          4674,
+          23603,
+          7523
+        ],
+        [
+          156,
+          2925,
+          8958
+        ]
+      ],
+      "class_names": [
+        "Good",
+        "Fair",
+        "Poor"
+      ],
+      "delta_acc_vs_age_only": 0.1355,
+      "delta_f1_vs_age_only": 0.136,
+      "fit_eval_sec": 8.76
+    }
+  },
+  "kmeans_clustering": {
+    "is_synthetic": false,
+    "data_source": "REAL_PA_NBI_DATA",
+    "n_unique_bridges": 26828,
+    "n_clusters": 4,
+    "features_used": [
+      "bridge_age",
+      "MAX_SPAN_LEN_MT_048",
+      "STRUCTURE_LEN_MT_049",
+      "DECK_WIDTH_MT_052",
+      "ADT_029",
+      "STRUCTURE_KIND_043A"
+    ],
+    "silhouette_score_sampled_10k": 0.3122,
+    "cohesion_wcss": 91575.19,
+    "separation_bcss": 69356.32,
+    "calinski_harabasz": 6775.47,
+    "cluster_profiles": [
+      {
+        "cluster_id": 0,
+        "n_bridges": 517,
+        "mean_age_yr": 52.1,
+        "median_age_yr": 50.0,
+        "mean_max_span_m": 77.86,
+        "mean_deck_width_m": 15.4,
+        "median_adt": 11944.0,
+        "top_materials": {
+          "Steel Continuous": 312,
+          "Steel": 101,
+          "Prestressed Concrete Continuous": 52
+        },
+        "condition_share": {
+          "Fair": 0.6093,
+          "Good": 0.2843,
+          "Poor": 0.1064
+        }
+      },
+      {
+        "cluster_id": 1,
+        "n_bridges": 1487,
+        "mean_age_yr": 53.6,
+        "median_age_yr": 59.0,
+        "mean_max_span_m": 24.16,
+        "mean_deck_width_m": 27.65,
+        "median_adt": 38612.0,
+        "top_materials": {
+          "Prestressed Concrete": 482,
+          "Steel": 405,
+          "Steel Continuous": 291
+        },
+        "condition_share": {
+          "Fair": 0.6355,
+          "Good": 0.2703,
+          "Poor": 0.0941
+        }
+      },
+      {
+        "cluster_id": 2,
+        "n_bridges": 12371,
+        "mean_age_yr": 43.7,
+        "median_age_yr": 42.0,
+        "mean_max_span_m": 21.83,
+        "mean_deck_width_m": 11.8,
+        "median_adt": 2011.0,
+        "top_materials": {
+          "Prestressed Concrete": 8298,
+          "Steel": 1329,
+          "Steel Continuous": 1135
+        },
+        "condition_share": {
+          "Fair": 0.4776,
+          "Good": 0.4197,
+          "Poor": 0.1027
+        }
+      },
+      {
+        "cluster_id": 3,
+        "n_bridges": 12453,
+        "mean_age_yr": 72.7,
+        "median_age_yr": 77.0,
+        "mean_max_span_m": 10.68,
+        "mean_deck_width_m": 8.14,
+        "median_adt": 600.0,
+        "top_materials": {
+          "Concrete": 6963,
+          "Steel": 4895,
+          "Concrete Continuous": 292
+        },
+        "condition_share": {
+          "Fair": 0.4776,
+          "Poor": 0.3293,
+          "Good": 0.193
+        }
+      }
+    ]
+  },
+  "top10_longest_history_pa_bridges": [
+    {
+      "bridge_id": "42_000000000038617",
+      "years_present": 15,
+      "latest_year": 2025,
+      "year_built": 1966,
+      "max_span_len_m": 43.3,
+      "structure_len_m": 283.8,
+      "deck_width_m": 41.9,
+      "main_unit_spans": 4,
+      "material": "Steel Continuous",
+      "adt": 280088,
+      "truck_pct": 5.0,
+      "design_load_code": "9",
+      "operating_rating_tons": 48.1,
+      "inventory_rating_tons": 28.1,
+      "latest_condition": "Fair",
+      "lowest_rating": 5
+    },
+    {
+      "bridge_id": "42_000000000038618",
+      "years_present": 15,
+      "latest_year": 2025,
+      "year_built": 1966,
+      "max_span_len_m": 33.2,
+      "structure_len_m": 95.7,
+      "deck_width_m": 29.5,
+      "main_unit_spans": 2,
+      "material": "Steel Continuous",
+      "adt": 280088,
+      "truck_pct": 5.0,
+      "design_load_code": "6",
+      "operating_rating_tons": 53.5,
+      "inventory_rating_tons": 31.8,
+      "latest_condition": "Fair",
+      "lowest_rating": 5
+    },
+    {
+      "bridge_id": "42_000000000038621",
+      "years_present": 15,
+      "latest_year": 2025,
+      "year_built": 1967,
+      "max_span_len_m": 30.5,
+      "structure_len_m": 300.8,
+      "deck_width_m": 29.7,
+      "main_unit_spans": 8,
+      "material": "Steel Continuous",
+      "adt": 280088,
+      "truck_pct": 5.0,
+      "design_load_code": "6",
+      "operating_rating_tons": 37.2,
+      "inventory_rating_tons": 21.8,
+      "latest_condition": "Poor",
+      "lowest_rating": 4
+    },
+    {
+      "bridge_id": "42_000000000038631",
+      "years_present": 15,
+      "latest_year": 2025,
+      "year_built": 1964,
+      "max_span_len_m": 25.9,
+      "structure_len_m": 40.8,
+      "deck_width_m": 43.5,
+      "main_unit_spans": 1,
+      "material": "Steel",
+      "adt": 280088,
+      "truck_pct": 5.0,
+      "design_load_code": "6",
+      "operating_rating_tons": 59.9,
+      "inventory_rating_tons": 36.3,
+      "latest_condition": "Fair",
+      "lowest_rating": 6
+    },
+    {
+      "bridge_id": "42_000000000038624",
+      "years_present": 15,
+      "latest_year": 2025,
+      "year_built": 1967,
+      "max_span_len_m": 16.2,
+      "structure_len_m": 16.8,
+      "deck_width_m": 45.7,
+      "main_unit_spans": 1,
+      "material": "Prestressed Concrete",
+      "adt": 280088,
+      "truck_pct": 5.0,
+      "design_load_code": "6",
+      "operating_rating_tons": 56.2,
+      "inventory_rating_tons": 24.5,
+      "latest_condition": "Poor",
+      "lowest_rating": 4
+    },
+    {
+      "bridge_id": "42_000000000038616",
+      "years_present": 15,
+      "latest_year": 2025,
+      "year_built": 1968,
+      "max_span_len_m": 23.2,
+      "structure_len_m": 425.5,
+      "deck_width_m": 42.2,
+      "main_unit_spans": 12,
+      "material": "Prestressed Concrete",
+      "adt": 225137,
+      "truck_pct": 5.0,
+      "design_load_code": "5",
+      "operating_rating_tons": 71.7,
+      "inventory_rating_tons": 20.0,
+      "latest_condition": "Poor",
+      "lowest_rating": 4
+    },
+    {
+      "bridge_id": "42_000000000014899",
+      "years_present": 15,
+      "latest_year": 2025,
+      "year_built": 1965,
+      "max_span_len_m": 28.7,
+      "structure_len_m": 67.7,
+      "deck_width_m": 27.3,
+      "main_unit_spans": 3,
+      "material": "Prestressed Concrete",
+      "adt": 218717,
+      "truck_pct": 7.0,
+      "design_load_code": "9",
+      "operating_rating_tons": 97.1,
+      "inventory_rating_tons": 45.4,
+      "latest_condition": "Fair",
+      "lowest_rating": 6
+    },
+    {
+      "bridge_id": "42_000000000014901",
+      "years_present": 15,
+      "latest_year": 2025,
+      "year_built": 1975,
+      "max_span_len_m": 26.2,
+      "structure_len_m": 27.4,
+      "deck_width_m": 32.6,
+      "main_unit_spans": 1,
+      "material": "Steel",
+      "adt": 218717,
+      "truck_pct": 7.0,
+      "design_load_code": "5",
+      "operating_rating_tons": 96.2,
+      "inventory_rating_tons": 57.2,
+      "latest_condition": "Fair",
+      "lowest_rating": 6
+    },
+    {
+      "bridge_id": "42_000000000038530",
+      "years_present": 15,
+      "latest_year": 2025,
+      "year_built": 1973,
+      "max_span_len_m": 213.4,
+      "structure_len_m": 1574.9,
+      "deck_width_m": 36.3,
+      "main_unit_spans": 3,
+      "material": "Steel Continuous",
+      "adt": 204962,
+      "truck_pct": 6.0,
+      "design_load_code": "6",
+      "operating_rating_tons": 54.4,
+      "inventory_rating_tons": 29.0,
+      "latest_condition": "Fair",
+      "lowest_rating": 5
+    },
+    {
+      "bridge_id": "42_000000000038537",
+      "years_present": 15,
+      "latest_year": 2025,
+      "year_built": 1973,
+      "max_span_len_m": 42.7,
+      "structure_len_m": 890.6,
+      "deck_width_m": 33.3,
+      "main_unit_spans": 13,
+      "material": "Steel Continuous",
+      "adt": 204962,
+      "truck_pct": 6.0,
+      "design_load_code": "6",
+      "operating_rating_tons": 54.4,
+      "inventory_rating_tons": 32.7,
+      "latest_condition": "Fair",
+      "lowest_rating": 6
+    }
+  ]
+}
