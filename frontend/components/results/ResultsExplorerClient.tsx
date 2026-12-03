@@ -75,8 +75,9 @@ function ConfusionMatrixTable({
                 {row.map((cell, cIdx) => (
                   <TableCell
                     key={cIdx}
-                    className={`py-2 text-right font-mono text-xs tabular-nums ${idx === cIdx ? "font-bold text-foreground" : "text-muted-foreground"
-                      }`}
+                    className={`py-2 text-right font-mono text-xs tabular-nums ${
+                      idx === cIdx ? "font-bold text-foreground" : "text-muted-foreground"
+                    }`}
                   >
                     {cell}
                   </TableCell>
