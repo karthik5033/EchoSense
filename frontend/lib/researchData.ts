@@ -306,11 +306,11 @@ export interface Stage4CapacityData {
     case_study_backtest_2011_to_2025: {
       start_year: number;
       end_year: number;
-      start_rating: number;
-      actual_end_condition: string;
-      predicted_most_likely: string;
-      state_probs_at_2025: Record<string, number>;
-      match: boolean;
+      start_state: string;
+      actual_2025_state: string;
+      predicted_2025_probs_Good_Fair_Poor: [number, number, number];
+      predicted_most_likely_state: string;
+      backtest_match: boolean;
     };
   };
   traffic_growth_scenarios: Array<{

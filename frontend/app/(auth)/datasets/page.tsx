@@ -180,8 +180,8 @@ export default function DatasetsPage() {
               <div className="flex justify-between py-1.5">
                 <span>2011→2025 Markov Backtest</span>
                 <span className="font-mono text-foreground">
-                  Predicted {stage4Capacity.markov_deterioration_REAL_PA_NBI.case_study_backtest_2011_to_2025.predicted_most_likely} (93.14%) | Actual{" "}
-                  {stage4Capacity.markov_deterioration_REAL_PA_NBI.case_study_backtest_2011_to_2025.actual_end_condition}
+                  Predicted {stage4Capacity.markov_deterioration_REAL_PA_NBI.case_study_backtest_2011_to_2025.predicted_most_likely_state} (93.14%) | Actual{" "}
+                  {stage4Capacity.markov_deterioration_REAL_PA_NBI.case_study_backtest_2011_to_2025.actual_2025_state}
                 </span>
               </div>
             </CardContent>
