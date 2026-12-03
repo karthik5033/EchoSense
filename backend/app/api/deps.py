@@ -1,3 +1,4 @@
+# [LEGACY - Retained EchoSense API dependency; excluded from active TopoAE CLI research pipeline]
 from typing import Generator, Optional
 from fastapi import Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer

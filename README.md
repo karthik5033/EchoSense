@@ -7,7 +7,14 @@
 
 ---
 
-## Reproducible Quick Start (CLI)
+## Environment Setup & Reproducible Quick Start (CLI)
+
+Create a Python 3.12 virtual environment and install [backend/requirements.txt](backend/requirements.txt):
+
+```bash
+uv venv --python 3.12 .venv
+uv pip install --python .venv/bin/python -r backend/requirements.txt
+```
 
 All configuration, geometry, material properties, and seeds (`seed: 42`) live in [config/bridge_config.yaml](config/bridge_config.yaml).
 
@@ -34,6 +41,12 @@ All configuration, geometry, material properties, and seeds (`seed: 42`) live in
 Run the test suite:
 ```bash
 .venv/bin/pytest backend/tests/test_data_layer.py backend/tests/test_stage2_pipeline.py backend/tests/test_fleet_stage3.py backend/tests/test_capacity_stage4.py -v
+```
+
+Build or run the **TopoAE Research Website** (`frontend/`, reading directly from `results/*.json` and `frontend/public/figures/`):
+```bash
+npm run build:frontend
+npm run dev:frontend
 ```
 
 ---
@@ -69,7 +82,9 @@ Run the test suite:
 
 ---
 
-## Quarantined / Legacy Code (Retained Pending User OK to Delete)
-- `backend/app/api/*` (`analysis.py`, `signals.py`, `dashboard.py`, `localization.py`, `websocket.py`), `backend/app/services/pdf_report.py`, `backend/app/ml/localization.py`, `backend/app/ml/metadata.py`, `backend/app/ml/eda.py`, `backend/app/ml/baselines/conventional_ae.py`, `backend/app/scripts/import_benchmarks.py`, `backend/app/scripts/train_rtx4060_models.py`, `backend/app/scripts/validate_e2e_launch.py`, `backend/tests/test_pipeline.py`, `backend/tests/test_api.py`, `backend/tests/test_live_connectivity.py`, `frontend/`, `mobile/`.
+## Quarantined / Legacy Code & Superseded Specs (Retained Pending User OK to Delete)
+- **Superseded EchoSense dashboard docs**: [PRD.md](PRD.md), [TRD.md](TRD.md), [30-PHASE-PLAN.md](30-PHASE-PLAN.md), and [mobile/README.md](mobile/README.md) describe the older planned smartphone AE web/mobile dashboard and do not reflect the active TopoAE research framework.
+- **Quarantined backend/infra/legacy UI code**: `backend/app/main.py`, `backend/app/api/*` (`auth.py`, `deps.py`, `analysis.py`, `signals.py`, `dashboard.py`, `localization.py`, `system.py`, `websocket.py`), `backend/app/core/{config.py,database.py,security.py}`, `backend/app/models/`, `backend/app/schemas/`, `backend/app/services/pdf_report.py`, `backend/app/ml/localization.py`, `backend/app/ml/metadata.py`, `backend/app/ml/eda.py`, `backend/app/ml/baselines/conventional_ae.py`, `backend/app/scripts/{import_benchmarks.py,seed_db.py,train_rtx4060_models.py,validate_e2e_launch.py}`, `backend/tests/{test_pipeline.py,test_api.py,test_live_connectivity.py}`, `docker-compose.yml`, `docker-compose.prod.yml`, `mobile/`, plus unused legacy EchoSense web helpers/components inside `frontend/` (see [frontend/README.md](frontend/README.md)).
+- **Workspace `package.json` scripts**: `stage1:inspect`, `stage2:run`, `stage2:diagnostic`, `stage3:fleet`, `stage4:capacity`, `stage5:eval`, and `test:python` invoke the active Python CLI pipeline; `build:frontend` / `dev:frontend` run the reworked TopoAE research website; `dev:backend`, `dev:mobile`, and `seed:backend` remain only for the legacy stack.
 
-See [results/RESULTS_SUMMARY.md](results/RESULTS_SUMMARY.md) for every citable number mapped to its exact JSON file and key path.
+See [results/RESULTS_SUMMARY.md](results/RESULTS_SUMMARY.md) for every citable number mapped to its exact JSON file and key path, and `results/figures/` for the 9 generated 300 dpi figures.

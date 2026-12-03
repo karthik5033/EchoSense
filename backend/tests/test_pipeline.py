@@ -1,3 +1,4 @@
+# [LEGACY - Smartphone AE Pipeline Tests; calls quarantined AE stubs (predict_crack_mode, compute_reconstruction_anomaly)]
 import pytest
 import numpy as np
 import time

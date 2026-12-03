@@ -1,3 +1,4 @@
+# [LEGACY - Retained EchoSense API route; excluded from active TopoAE CLI research pipeline]
 from datetime import timedelta
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession

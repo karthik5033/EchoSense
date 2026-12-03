@@ -1,54 +1,18 @@
-# EchoSense Console & Dashboard UI
+# TopoAE Research Project Website (`frontend/`)
 
-A production-grade, enterprise **Next.js 15 + Tailwind CSS** application for continuous topological acoustic emission structural health monitoring (SHM).
+Next.js 15 research site presenting the **TopoAE** staged bridge structural health monitoring and deterioration framework (`Overview`, `Methodology`, `Results & Figures`, `Datasets & Bridge`, and `Docs & CLI`).
 
----
+## Data Provenance & Build Behavior
+- Metrics, confusion matrices, ablations, fleet scores, and Markov trajectories are read directly at server/build time from `../results/*.json` via [`lib/researchData.ts`](lib/researchData.ts).
+- Publication plots (`300 dpi`) are served from [`public/figures/`](public/figures/) (copied from `../results/figures/`).
+- No live WebSocket streaming, microphone upload, or synthetic-blob telemetry is simulated.
 
-## 🚀 Quick Start
-
-From within this `template-bundle` directory:
-
+## Run Locally
 ```bash
-# 1. Install dependencies
-npm install
-
-# 2. Run the development server
 npm run dev
+# or from repo root:
+npm run build:frontend
 ```
 
-Open [http://localhost:3000](http://localhost:3000) in your browser.
-
----
-
-## 🗺️ Application Routes & Core Diagnostic Modules
-
-| Route Path | Module Name | Diagnostic Purpose & UI Components |
-|---|---|---|
-| `/` | **Landing Page** | High-conversion overview, live telemetry card, deployment tiers, feature grid, and NDT compliance footer. |
-| `/dashboard` | **Overview** | Executive KPI cards, multi-series fatigue block area chart, live precursor alerts, and recent TDA runs table. |
-| `/upload` | **Signal Ingestion** | Drag-and-drop batch upload supporting WAV, CSV, HDF5, and NPY files with automated sampling frequency validation. |
-| `/analysis` | **TDA Pipeline** | Interactive Takens delay embedding parameter tuning ($\tau$, $d$), GUDHI filtration benchmarks, and confusion matrices. |
-| `/localization` | **Wave Localization** | Interactive 2D prestressed girder elevation, hyperbolic TDoA multilateration arcs, and Gauss-Newton spatial solver ($\pm 30\text{ mm}$). |
-| `/topology-engine`| **Topology Engine** | 3D phase space attractor canvas, persistence diagrams ($H_0$, $H_1$), persistence barcodes, and Betti curves. |
-| `/compare` | **Model Comparison** | Side-by-side benchmark matrix comparing TopoAE, Conv1D Autoencoder, Spectral SVM, and traditional RMS gating. |
-| `/monitor` | **Real-Time Monitor** | High-throughput streaming acoustic oscilloscope with real-time precursor classification overlay and hit counters. |
-| `/datasets` | **AE Datasets** | Curated catalog of benchmark acoustic emission datasets (D'Angela & Magliulo bridge girders, Siracusano concrete specimens). |
-| `/reports` | **Assessment Reports** | Formal engineering assessment archive with executive risk determinations, quantitative verification tables, and export options. |
-| `/settings` | **Sensor Calibration** | Hardware calibration parameters (Vp compressional speed, bandpass filters, transducer coupling, and PTP clock settings). |
-| `/docs` | **Documentation Portal** | Dual-sidebar documentation system with mathematical formulations, tabbed code snippets, and `Ctrl+K` search. |
-| `/architecture` | **System Architecture** | Multi-tier interactive layer diagram covering Edge Ingestion, Stream Compute, ML Inference, and Storage. |
-
----
-
-## 🎨 Theme & Engineering Design Standards
-
-- **Restrained Industrial Palette**: Formal dark theme (`#111115` base, `#18181f` cards, `#24242e` borders) with `#FD366E` reserved strictly as the primary alert accent.
-- **Enterprise Navigation**: Dual-level contextual sidebars, unified header breadcrumbs, and command palette (`Ctrl + K`).
-- **Real-Time Visualization**: High-performance SVG and canvas rendering for phase space trajectories, hyperbolic TDoA wavefronts, and acoustic oscilloscopes.
-- **Standards Compliant**: Built to display metrics conforming to EN 1330-9, ASTM E1316, and ISO 9712 NDT requirements.
-
----
-
-## 📄 License
-
-Licensed under the Apache License, Version 2.0.
+## Retained Legacy EchoSense Files (Quarantined Pending Removal Approval)
+Older EchoSense AE helper modules and routes (`lib/echosenseData.ts`, `lib/mockData.ts`, `lib/api.ts`, `hooks/useWebSocketMonitoring.ts`, `app/api/dashboard/route.ts`, `components/architecture/*`, `components/tda/*`, `components/layout/{AppSidebar,TopHeader,CommandPalette,NotificationCenter}.tsx`, `public/videos/`) remain on disk unused by the active research pages. Retired `(auth)` routes render `LegacyRouteNotice` or redirect to active research pages.

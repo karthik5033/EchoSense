@@ -1,3 +1,4 @@
+# [LEGACY - Smartphone AE TDoA Multilateration; excluded from active bridge-vibration research pipeline]
 """
 EchoSense Multi-Channel Acoustic Wave Localization & TDOA Solver
 Implements non-linear hyperbolic triangulation (ASTM E1316 / EN 1330-9 compliant)

@@ -1,3 +1,4 @@
+# [LEGACY - Smartphone AE Database Seeder; excluded from active bridge-vibration CLI pipeline]
 import asyncio
 import uuid
 import os

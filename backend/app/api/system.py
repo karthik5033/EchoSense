@@ -1,3 +1,4 @@
+# [LEGACY - Retained EchoSense API route; excluded from active TopoAE CLI research pipeline]
 import os
 import sys
 import time

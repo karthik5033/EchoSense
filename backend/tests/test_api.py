@@ -1,3 +1,4 @@
+# [LEGACY - Smartphone AE FastAPI Route Tests; excluded from active bridge-vibration research CLI scope]
 import pytest
 from fastapi.testclient import TestClient
 from app.main import app

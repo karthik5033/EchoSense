@@ -1,3 +1,4 @@
+# [LEGACY - Retained EchoSense production web/API stack; not used by the active TopoAE Python CLI pipeline]
 services:
   postgres:
     image: postgres:16-alpine

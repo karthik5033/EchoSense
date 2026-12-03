@@ -1,5 +1,2 @@
-import { redirect } from "next/navigation";
-
-export default function CasesRedirect() {
-  redirect("/analysis");
-}
+import { LegacyRouteNotice } from "@/components/layout/LegacyRouteNotice";
+export default function Page() { return <LegacyRouteNotice routeName="Legacy Cases Directory (/cases)" />; }

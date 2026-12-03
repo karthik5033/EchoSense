@@ -1,3 +1,4 @@
+# [LEGACY - Retained EchoSense FastAPI Gateway; excluded from active TopoAE CLI research pipeline]
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
@@ -31,7 +32,7 @@ async def lifespan(app: FastAPI):
 app = FastAPI(
     title=settings.PROJECT_NAME,
     version=settings.VERSION,
-    description="Topological Machine Learning & Acoustic Emission Structural Damage Precursor Framework API",
+    description="[LEGACY] Retained EchoSense FastAPI Gateway (excluded from active TopoAE bridge-health CLI pipeline)",
     lifespan=lifespan
 )
 

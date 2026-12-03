@@ -12,7 +12,7 @@ export function AppLogo({
   className,
   size = "md",
   showText = true,
-  name = "EchoSense",
+  name = "TopoAE",
 }: AppLogoProps) {
   const iconSizes = {
     sm: "w-5 h-5",
@@ -58,7 +58,7 @@ export function AppLogo({
             {name}
           </span>
           <span className="text-[10px] font-mono tracking-wider text-muted-foreground uppercase mt-0.5">
-            TopoAE SHM
+            Bridge SHM Research
           </span>
         </div>
       )}

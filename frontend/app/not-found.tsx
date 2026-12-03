@@ -1,17 +1,21 @@
 import Link from "next/link";
+import { ResearchShell } from "@/components/layout/ResearchShell";
 
 export default function NotFound() {
   return (
-    <div className="min-h-screen bg-[#131316] text-white flex flex-col items-center justify-center p-6 text-center">
-      <h1 className="text-6xl font-bold text-[#FF5500]">404</h1>
-      <p className="mt-4 text-zinc-400 text-lg">Page not found</p>
-      <Link
-        href="/"
-        className="mt-6 px-4 py-2 bg-[#FF5500] hover:bg-[#E54B00] text-white font-semibold rounded-lg text-sm"
-      >
-        Return Home
-      </Link>
-    </div>
+    <ResearchShell>
+      <div className="mx-auto flex max-w-2xl flex-col items-center justify-center px-4 py-24 text-center">
+        <h1 className="font-mono text-5xl font-bold text-primary">404</h1>
+        <p className="mt-3 text-base text-muted-foreground">
+          The requested research page was not found.
+        </p>
+        <Link
+          href="/"
+          className="mt-6 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:opacity-90"
+        >
+          Return to TopoAE Overview
+        </Link>
+      </div>
+    </ResearchShell>
   );
 }
-

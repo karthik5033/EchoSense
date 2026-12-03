@@ -1,3 +1,4 @@
+# [LEGACY - Smartphone AE Live API Connectivity Check; excluded from active bridge-vibration research CLI scope]
 import sys
 import os
 import asyncio

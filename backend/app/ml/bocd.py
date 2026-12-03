@@ -6,7 +6,7 @@ class BOCDetector:
     """
     Bayesian Online Changepoint Detection (Adams & MacKay, 2007)
     with Normal-Inverse-Gamma (NIG) conjugate priors for real-time
-    detection of structural acoustic precursors and regime shifts.
+    detection of bridge vibration regime shifts and damage precursors.
     """
     def __init__(
         self,
@@ -38,7 +38,7 @@ class BOCDetector:
 
     def update(self, x: float) -> Tuple[float, int, bool]:
         """
-        Processes a single acoustic streaming observation x_t (e.g. persistent entropy or RMS energy).
+        Processes a single streaming vibration feature observation x_t (e.g. persistent entropy or RMS energy).
         Returns:
             changepoint_prob: P(r_t = 0 | x_{1:t})
             map_run_length: argmax_r P(r_t = r | x_{1:t})
@@ -131,8 +131,8 @@ def run_bocd_on_stream(
     alarm_threshold: float = 0.65
 ) -> Dict[str, Any]:
     """
-    Executes Adams & MacKay BOCD on a univariate acoustic feature sequence
-    (e.g., persistent entropy stream or energy bursts over time).
+    Executes Adams & MacKay BOCD on a univariate bridge vibration feature sequence
+    (e.g., persistent entropy stream or RMS energy over time).
     """
     if len(series) == 0:
         return {

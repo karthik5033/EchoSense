@@ -1,8 +1,8 @@
 {
-  "name": "enterprise-ui-template",
+  "name": "topoae-research-web",
   "version": "1.0.0",
   "private": true,
-  "description": "Standalone UI & Route Skeleton Template with Lorem Ipsum content",
+  "description": "TopoAE Bridge Structural Health Monitoring & Deterioration Research Website",
   "scripts": {
     "dev": "next dev --turbopack",
     "dev:webpack": "next dev",

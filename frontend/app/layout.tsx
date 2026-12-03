@@ -13,11 +13,11 @@ const inter = Inter({
 
 export const metadata: Metadata = {
   title: {
-    default: "EchoSense | Topological Structural Health Diagnostics",
-    template: "%s | EchoSense",
+    default: "TopoAE | Bridge Health Monitoring & Deterioration Research Framework",
+    template: "%s | TopoAE",
   },
   description:
-    "A Topological Machine Learning Framework for Acoustic Emission Precursor Damage Detection across Critical Infrastructure.",
+    "Staged Python research pipeline combining vibration topological data analysis (synthetic beam / Z24), real Pennsylvania NBI fleet modeling (2011–2025), and AASHTO/Markov structural capacity forecasting.",
   icons: {
     icon: "/favicon.svg",
     shortcut: "/favicon.svg",

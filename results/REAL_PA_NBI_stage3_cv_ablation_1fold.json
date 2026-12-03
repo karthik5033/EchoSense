@@ -1,0 +1,409 @@
+{
+  "stage": "stage3_cv_ablation",
+  "is_synthetic": false,
+  "data_source": "REAL_PA_NBI_DATA",
+  "seed": 42,
+  "n_folds_run": 1,
+  "per_fold": {
+    "baselines": {
+      "Majority_Class": [
+        {
+          "acc": 0.5210000873184504,
+          "f1_macro": 0.22835856121348974,
+          "poor_recall": 0.0,
+          "poor_f1": 0.0
+        }
+      ],
+      "Age_Only_Baseline": [
+        {
+          "acc": 0.5778443985214076,
+          "f1_macro": 0.5680982172901617,
+          "poor_recall": 0.6138383586676635,
+          "poor_f1": 0.4596485772041673
+        }
+      ]
+    },
+    "full": {
+      "Decision_Tree": [
+        {
+          "acc": 0.6706493582093896,
+          "f1_macro": 0.6614404796022421,
+          "poor_recall": 0.7078661018357006,
+          "poor_f1": 0.5634193910945092
+        }
+      ],
+      "kNN_k15": [
+        {
+          "acc": 0.6903251156969468,
+          "f1_macro": 0.6571447864698868,
+          "poor_recall": 0.4837611097267215,
+          "poor_f1": 0.5213732599256972
+        }
+      ],
+      "Naive_Bayes": [
+        {
+          "acc": 0.4462700468609017,
+          "f1_macro": 0.4248187729876783,
+          "poor_recall": 0.6326106819503281,
+          "poor_f1": 0.5049393356759265
+        }
+      ],
+      "Logistic_Regression": [
+        {
+          "acc": 0.6716389673137934,
+          "f1_macro": 0.6664250270094222,
+          "poor_recall": 0.7587008887781377,
+          "poor_f1": 0.5894804775734108
+        }
+      ],
+      "Bagging_DT": [
+        {
+          "acc": 0.7121110690688942,
+          "f1_macro": 0.7001834856467616,
+          "poor_recall": 0.7051250103829222,
+          "poor_f1": 0.6081816879209055
+        }
+      ],
+      "Boosting_HistGB": [
+        {
+          "acc": 0.7169281369153302,
+          "f1_macro": 0.7091201577359737,
+          "poor_recall": 0.7655951490987624,
+          "poor_f1": 0.6339064649243467
+        }
+      ],
+      "Random_Forest": [
+        {
+          "acc": 0.7132607619990103,
+          "f1_macro": 0.7040883489109548,
+          "poor_recall": 0.7440817343633193,
+          "poor_f1": 0.6212420680328722
+        }
+      ]
+    },
+    "no_load_ratings": {
+      "Boosting_HistGB": [
+        {
+          "acc": 0.693235730709899,
+          "f1_macro": 0.687476508334503,
+          "poor_recall": 0.7791344796079409,
+          "poor_f1": 0.6028858823151332
+        }
+      ],
+      "Random_Forest": [
+        {
+          "acc": 0.685377070174928,
+          "f1_macro": 0.6796359722524957,
+          "poor_recall": 0.7739014868344547,
+          "poor_f1": 0.5908053265694356
+        }
+      ]
+    },
+    "no_load_ratings_no_rehab": {
+      "Boosting_HistGB": [
+        {
+          "acc": 0.6796286055243473,
+          "f1_macro": 0.6730098961028886,
+          "poor_recall": 0.7616081069856301,
+          "poor_f1": 0.5754722902152765
+        }
+      ],
+      "Random_Forest": [
+        {
+          "acc": 0.6679861454725383,
+          "f1_macro": 0.6612413860261768,
+          "poor_recall": 0.7515574383254423,
+          "poor_f1": 0.5580534739568878
+        }
+      ]
+    }
+  },
+  "summary": {
+    "baselines": {
+      "Majority_Class": {
+        "acc": {
+          "mean": 0.521,
+          "std": 0.0
+        },
+        "f1_macro": {
+          "mean": 0.2284,
+          "std": 0.0
+        },
+        "poor_recall": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "poor_f1": {
+          "mean": 0.0,
+          "std": 0.0
+        }
+      },
+      "Age_Only_Baseline": {
+        "acc": {
+          "mean": 0.5778,
+          "std": 0.0
+        },
+        "f1_macro": {
+          "mean": 0.5681,
+          "std": 0.0
+        },
+        "poor_recall": {
+          "mean": 0.6138,
+          "std": 0.0
+        },
+        "poor_f1": {
+          "mean": 0.4596,
+          "std": 0.0
+        }
+      }
+    },
+    "full": {
+      "Decision_Tree": {
+        "acc": {
+          "mean": 0.6706,
+          "std": 0.0
+        },
+        "f1_macro": {
+          "mean": 0.6614,
+          "std": 0.0
+        },
+        "poor_recall": {
+          "mean": 0.7079,
+          "std": 0.0
+        },
+        "poor_f1": {
+          "mean": 0.5634,
+          "std": 0.0
+        }
+      },
+      "kNN_k15": {
+        "acc": {
+          "mean": 0.6903,
+          "std": 0.0
+        },
+        "f1_macro": {
+          "mean": 0.6571,
+          "std": 0.0
+        },
+        "poor_recall": {
+          "mean": 0.4838,
+          "std": 0.0
+        },
+        "poor_f1": {
+          "mean": 0.5214,
+          "std": 0.0
+        }
+      },
+      "Naive_Bayes": {
+        "acc": {
+          "mean": 0.4463,
+          "std": 0.0
+        },
+        "f1_macro": {
+          "mean": 0.4248,
+          "std": 0.0
+        },
+        "poor_recall": {
+          "mean": 0.6326,
+          "std": 0.0
+        },
+        "poor_f1": {
+          "mean": 0.5049,
+          "std": 0.0
+        }
+      },
+      "Logistic_Regression": {
+        "acc": {
+          "mean": 0.6716,
+          "std": 0.0
+        },
+        "f1_macro": {
+          "mean": 0.6664,
+          "std": 0.0
+        },
+        "poor_recall": {
+          "mean": 0.7587,
+          "std": 0.0
+        },
+        "poor_f1": {
+          "mean": 0.5895,
+          "std": 0.0
+        }
+      },
+      "Bagging_DT": {
+        "acc": {
+          "mean": 0.7121,
+          "std": 0.0
+        },
+        "f1_macro": {
+          "mean": 0.7002,
+          "std": 0.0
+        },
+        "poor_recall": {
+          "mean": 0.7051,
+          "std": 0.0
+        },
+        "poor_f1": {
+          "mean": 0.6082,
+          "std": 0.0
+        }
+      },
+      "Boosting_HistGB": {
+        "acc": {
+          "mean": 0.7169,
+          "std": 0.0
+        },
+        "f1_macro": {
+          "mean": 0.7091,
+          "std": 0.0
+        },
+        "poor_recall": {
+          "mean": 0.7656,
+          "std": 0.0
+        },
+        "poor_f1": {
+          "mean": 0.6339,
+          "std": 0.0
+        }
+      },
+      "Random_Forest": {
+        "acc": {
+          "mean": 0.7133,
+          "std": 0.0
+        },
+        "f1_macro": {
+          "mean": 0.7041,
+          "std": 0.0
+        },
+        "poor_recall": {
+          "mean": 0.7441,
+          "std": 0.0
+        },
+        "poor_f1": {
+          "mean": 0.6212,
+          "std": 0.0
+        }
+      }
+    },
+    "no_load_ratings": {
+      "Boosting_HistGB": {
+        "acc": {
+          "mean": 0.6932,
+          "std": 0.0
+        },
+        "f1_macro": {
+          "mean": 0.6875,
+          "std": 0.0
+        },
+        "poor_recall": {
+          "mean": 0.7791,
+          "std": 0.0
+        },
+        "poor_f1": {
+          "mean": 0.6029,
+          "std": 0.0
+        }
+      },
+      "Random_Forest": {
+        "acc": {
+          "mean": 0.6854,
+          "std": 0.0
+        },
+        "f1_macro": {
+          "mean": 0.6796,
+          "std": 0.0
+        },
+        "poor_recall": {
+          "mean": 0.7739,
+          "std": 0.0
+        },
+        "poor_f1": {
+          "mean": 0.5908,
+          "std": 0.0
+        }
+      }
+    },
+    "no_load_ratings_no_rehab": {
+      "Boosting_HistGB": {
+        "acc": {
+          "mean": 0.6796,
+          "std": 0.0
+        },
+        "f1_macro": {
+          "mean": 0.673,
+          "std": 0.0
+        },
+        "poor_recall": {
+          "mean": 0.7616,
+          "std": 0.0
+        },
+        "poor_f1": {
+          "mean": 0.5755,
+          "std": 0.0
+        }
+      },
+      "Random_Forest": {
+        "acc": {
+          "mean": 0.668,
+          "std": 0.0
+        },
+        "f1_macro": {
+          "mean": 0.6612,
+          "std": 0.0
+        },
+        "poor_recall": {
+          "mean": 0.7516,
+          "std": 0.0
+        },
+        "poor_f1": {
+          "mean": 0.5581,
+          "std": 0.0
+        }
+      }
+    }
+  },
+  "paired_macro_f1_differences": {
+    "Boosting_HistGB - Random_Forest (full)": {
+      "mean": 0.005,
+      "std": 0.0,
+      "per_fold": [
+        0.005
+      ]
+    },
+    "Random_Forest - Bagging_DT (full)": {
+      "mean": 0.0039,
+      "std": 0.0,
+      "per_fold": [
+        0.0039
+      ]
+    },
+    "Random_Forest: full - no_load_ratings": {
+      "mean": 0.0245,
+      "std": 0.0,
+      "per_fold": [
+        0.0245
+      ]
+    },
+    "Boosting_HistGB: full - no_load_ratings": {
+      "mean": 0.0216,
+      "std": 0.0,
+      "per_fold": [
+        0.0216
+      ]
+    },
+    "Random_Forest: full - no_load_ratings_no_rehab": {
+      "mean": 0.0428,
+      "std": 0.0,
+      "per_fold": [
+        0.0428
+      ]
+    },
+    "Boosting_HistGB: full - no_load_ratings_no_rehab": {
+      "mean": 0.0361,
+      "std": 0.0,
+      "per_fold": [
+        0.0361
+      ]
+    }
+  }
+}

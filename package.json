@@ -1,8 +1,16 @@
 {
-  "name": "echosense-workspace",
-  "version": "1.0.0",
+  "name": "topoae-bridge-shm-workspace",
+  "version": "2.0.0",
   "private": true,
+  "description": "TopoAE: Bridge Health Monitoring Python CLI & Research Website (legacy EchoSense backend/mobile scripts retained pending removal)",
   "scripts": {
+    "stage1:inspect": ".venv/bin/python backend/app/scripts/inspect_stage1_data.py --source auto",
+    "stage2:run": ".venv/bin/python backend/app/scripts/run_stage2_pipeline.py --source auto",
+    "stage2:diagnostic": ".venv/bin/python backend/app/scripts/run_stage2_diagnostic.py",
+    "stage3:fleet": ".venv/bin/python backend/app/scripts/run_stage3_fleet.py",
+    "stage4:capacity": ".venv/bin/python backend/app/scripts/run_stage4_capacity_life.py",
+    "stage5:eval": ".venv/bin/python backend/app/scripts/run_full_evaluation.py",
+    "test:python": ".venv/bin/pytest backend/tests/test_data_layer.py backend/tests/test_stage2_pipeline.py backend/tests/test_fleet_stage3.py backend/tests/test_capacity_stage4.py -v",
     "dev:backend": "python -m uvicorn app.main:app --app-dir backend --reload --host 0.0.0.0 --port 8000",
     "dev:frontend": "npm run dev --prefix frontend",
     "dev:mobile": "npm start --prefix mobile",

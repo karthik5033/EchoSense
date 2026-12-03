@@ -1,5 +1,2 @@
-import { redirect } from "next/navigation";
-
-export default function NetworkRedirect() {
-  redirect("/localization");
-}
+import { LegacyRouteNotice } from "@/components/layout/LegacyRouteNotice";
+export default function Page() { return <LegacyRouteNotice routeName="Legacy Sensor Network View (/network)" />; }

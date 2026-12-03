@@ -1,3 +1,9 @@
+> **[LEGACY / SUPERSEDED ROADMAP]**
+> This document describes the older, archived **EchoSense** smartphone acoustic-emission implementation plan. It is retained for historical reference only and does **not** describe the active product.
+> For the current **TopoAE: Bridge Health Monitoring and Damage Precursor Detection** Python research pipeline, see [README.md](README.md) and [results/RESULTS_SUMMARY.md](results/RESULTS_SUMMARY.md).
+
+---
+
 # 🗺️ EchoSense: 30-Phase Master Implementation Plan
 
 ## Executive Summary & Timeline Roadmap
