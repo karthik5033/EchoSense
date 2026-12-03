@@ -85,30 +85,47 @@ fleet:
   test_size: 0.2
 
 target_bridge:
-  name: "Target_Reference_Bridge_Span30m"
-  span_m: 30.0
-  deck_width_m: 10.5
-  girder_spacing_m: 2.6
-  n_girders: 4
-  slab_thickness_m: 0.22
-  girder_area_m2: 0.55
-  girder_inertia_m4: 0.095
-  girder_depth_m: 1.40
-  concrete_density_kg_m3: 2450.0
-  asphalt_thickness_m: 0.08
-  asphalt_density_kg_m3: 2300.0
-  fc_mpa: 35.0
-  fy_mpa: 415.0
-  steel_area_mm2: 6400.0
-  effective_depth_mm: 1280.0
-  design_vehicle: "HL93_TRUCK_LANE"
-  dynamic_load_allowance: 0.33
-  current_adt: 12000
-  truck_fraction: 0.15
+  # Case study: Pennsylvania NBI Bridge 42_000000000014901 (2011-2025 consistent ID)
+  bridge_id: "42_000000000014901"
+  name: "PA_NBI_42_000000000014901_Steel_Stringer"
+  # --- REAL_PA_NBI fields (2025 record) ---
+  year_built: 1975
+  span_m: 26.2                    # MAX_SPAN_LEN_MT_048 [REAL_PA_NBI]
+  structure_len_m: 27.4           # STRUCTURE_LEN_MT_049 [REAL_PA_NBI]
+  deck_width_m: 32.6              # DECK_WIDTH_MT_052 [REAL_PA_NBI]
+  boundary_condition: "simply_supported"  # MAIN_UNIT_SPANS_045=1, 043B=02 Steel Stringer [REAL_PA_NBI]
+  design_load_code: "5"           # DESIGN_LOAD_031=5 (MS 18 / HS 20-44) [REAL_PA_NBI]
+  nbi_operating_rating_tons: 96.2 # OPERATING_RATING_064 (2025, metric tons) [REAL_PA_NBI]
+  nbi_inventory_rating_tons: 57.2 # INVENTORY_RATING_066 (2025, metric tons) [REAL_PA_NBI]
+  current_adt: 218717             # ADT_029 (2025) [REAL_PA_NBI]
+  truck_fraction: 0.07            # PERCENT_ADT_TRUCK_109=7.0% (2025) [REAL_PA_NBI]
+  # --- ASSUMED section/deck parameters (not reported in NBI) ---
+  # Justified by AASHTO / PennDOT DM-4 typical 1975 composite steel stringer L/d ~ 20-27
+  girder_spacing_m: 2.70          # ASSUMED baseline (sensitivity range: [2.20, 3.30] m)
+  girder_depth_m: 1.15            # ASSUMED baseline (sensitivity range: [0.95, 1.35] m)
+  steel_fy_mpa: 250.0             # ASSUMED ASTM A36 for 1975 bridge (range: [250.0, 345.0] MPa)
+  plastic_section_modulus_z_m3: 0.022  # ASSUMED W36/welded steel girder (range: [0.016, 0.030] m^3)
+  composite_moment_factor: 1.25   # ASSUMED composite slab enhancement (range: [1.10, 1.40])
+  girder_self_weight_kn_m: 3.2    # ASSUMED steel girder + diaphragms (range: [2.5, 4.2] kN/m)
+  slab_thickness_m: 0.22          # ASSUMED RC deck slab (range: [0.20, 0.25] m)
+  concrete_density_kg_m3: 2450.0  # ASSUMED normal-weight RC
+  asphalt_thickness_m: 0.08       # ASSUMED wearing surface (range: [0.05, 0.12] m)
+  asphalt_density_kg_m3: 2300.0   # ASSUMED bituminous overlay
+  design_vehicle: "AASHTO_HS20_44"  # Matches NBI DESIGN_LOAD_031=5 (320.3 kN = 32.66 metric tons)
+  dynamic_load_allowance: 0.33    # AASHTO LRFD impact IM=0.33 (sensitivity includes 1975 Std 0.237)
+  sensitivity_ranges:
+    girder_spacing_m: [2.20, 2.70, 3.30]
+    steel_fy_mpa: [250.0, 290.0, 345.0]
+    plastic_section_modulus_z_m3: [0.016, 0.022, 0.030]
+    composite_moment_factor: [1.10, 1.25, 1.40]
+    slab_thickness_m: [0.20, 0.22, 0.25]
+    dynamic_load_allowance: [0.237, 0.33]
 
 deterioration:
   horizon_years: 50
+  bootstrap_samples: 200
   traffic_growth_rates: [0.00, 0.02, 0.05]
+  # ASSUMED effective capacity retention factors by FHWA condition state
   condition_capacity_factors:
     good: 1.00
     fair: 0.85
