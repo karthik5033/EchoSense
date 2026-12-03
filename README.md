@@ -237,7 +237,10 @@ The run-length posterior distribution $P(r_t \mid x_{1:t})$ is recursively updat
 
 $$P(r_t, x_{1:t}) = \sum_{r_{t-1}} P(r_t \mid r_{t-1})\, P\big(x_t \mid r_{t-1}, x_t^{(r)}\big)\, P(r_{t-1}, x_{1:t-1})$$
 
-Where $P(r_t \mid r_{t-1})$ is governed by a constant geometric hazard prior $H(r_t) = \frac{1}{\lambda}$ ($\lambda = 250$ windows). When micro-crack nucleation disrupts the baseline attractor topology, the run length collapses to zero, triggering an immediate pre-emptive precursor warning.
+Where $P(r_t \mid r_{t-1})$ is governed by a constant geometric hazard prior $H(r_t) = \frac{1}{\lambda}$.
+
+> [!NOTE]
+> **Implementation Deviation from Standard Adams & MacKay (2007) (`backend/app/ml/bocd.py`)**: Under a strictly constant hazard prior $H = 1/\lambda$, the instantaneous zero-run-length posterior $P(r_t = 0 \mid x_{1:t})$ is algebraically invariant to the observations and equals $H$ identically at every step ($\frac{H \sum_r R_{t-1}(r) p(x_t|r)}{\sum_r R_{t-1}(r) p(x_t|r)} \equiv H$). Consequently, thresholding $P(r_t = 0 \mid x_{1:t})$ never triggers an alarm. Instead, `BOCDetector` tracks **post-warmup short-run-length collapse mass** $P(r_t \le 3 \mid x_{1:t}) = \sum_{k=0}^{3} P(r_t = k \mid x_{1:t})$ for $t \ge 5$, which spikes toward $1.0$ when a structural regime shift causes the MAP run length to collapse back to short run lengths.
 
 ---
 
