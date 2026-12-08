@@ -14,12 +14,13 @@ FONTS = pymupdf.Archive("C:/Windows/Fonts")
 FACE = ("@font-face{font-family:T;src:url(times.ttf);}"
         "@font-face{font-family:T;src:url(timesbd.ttf);font-weight:bold;}"
         "@font-face{font-family:T;src:url(timesi.ttf);font-style:italic;}"
-        "@font-face{font-family:T;src:url(timesbi.ttf);font-weight:bold;font-style:italic;}")
+        "@font-face{font-family:T;src:url(timesbi.ttf);font-weight:bold;font-style:italic;}"
+        "@font-face{font-family:C;src:url(cour.ttf);}")
 
 OLD_TITLE = ("TopoAE: A Topological Machine Learning Framework for Structural Damage "
              "Precursor Detection from Smartphone Acoustic Emission Signals")
-NEW_TITLE = ("TopoAE: Evaluating Topological Damage Precursors in Bridge Vibration "
-             "with Fleet Condition Modeling and Load-Capacity Estimation")
+NEW_TITLE = ("TopoAE: A Topological Machine Learning Framework for Bridge Health "
+             "Monitoring and Damage Precursor Detection")
 
 ABSTRACT = [
     "Effective bridge management requires spotting structural degradation early while estimating "
@@ -74,6 +75,20 @@ CONCLUSION = (
 )
 
 
+INLINE_EDITS = [
+    (10, "artifact bundle", "<b>bridge-pivot</b> branch", "<b>dev</b> branch"),
+    (11, "release of TopoAE", "The <b>bridge-pivot</b> release of TopoAE", "TopoAE"),
+    (12, "This chapter introduced", "TopoAE bridge-pivot system", "TopoAE system"),
+    (17, "/api/v1/localization", "/api/v1/dashboard | /api/v1/localization | WebSocket", "/api/v1/dashboard | /api/v1/system"),
+    (17, "Figure 3.2", " (bridge-pivot)", ""),
+    (18, "All analytical stages", "displayed UI metrics.",
+     "displayed UI metrics. A presenter route (/demo) adds a live in-browser beam lab and result slides for demonstrations."),
+    (18, "Table 4.1", " (bridge-pivot)", ""),
+    (20, "Table 4.2", " (bridge-pivot)", ""),
+    (29, "This appendix provides", "<b>bridge-pivot</b> branch", "<b>dev</b> branch"),
+]
+
+
 def block_html(block):
     """Turn a text block back into HTML, keeping bold/italic runs."""
     out = []
@@ -84,6 +99,8 @@ def block_html(block):
                 t = f"<b>{t}</b>"
             if "Italic" in s["font"]:
                 t = f"<i>{t}</i>"
+            if "Courier" in s["font"]:
+                t = f'<span style="font-family:C">{t}</span>'
             out.append(t)
         out.append(" ")
     return "".join(out).replace("  ", " ").strip()
@@ -159,6 +176,16 @@ def main(src, dst):
                  and abs(b["lines"][0]["spans"][0]["size"] - 10.8) < 0.05)
         nxt = min((x["bbox"][1] for x in blocks(page) if x["bbox"][1] > b["bbox"][3]), default=780)
         rewrite(page, b, text, bottom=nxt - 2)
+
+    # In-place wording fixes: (page index, text inside block, old, new).
+    for pn, needle, old, new in INLINE_EDITS:
+        page = doc[pn]
+        b = next(b for b in blocks(page) if needle in block_html(b))
+        h = block_html(b)
+        assert old in h, f"{old!r} not on page {pn + 1}"
+        below = [x["bbox"][1] for x in blocks(page) if x["bbox"][1] > b["bbox"][3]]
+        align = "center" if b["bbox"][0] > 70 else "justify"
+        rewrite(page, b, h.replace(old, new), align=align, bottom=(min(below) - 1) if below else None)
 
     doc.subset_fonts()  # embed only used glyphs of Times New Roman
     doc.save(dst, garbage=4, deflate=True)
