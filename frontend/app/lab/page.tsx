@@ -7,6 +7,7 @@ import type { DeteriorationLabData } from "@/components/lab/DeteriorationLab";
 import type { ModelEvidenceData } from "@/components/lab/ModelEvidence";
 import { LabNav } from "@/components/lab/LabNav";
 import { PresenterTour } from "@/components/lab/PresenterTour";
+import { DatasetExplorer } from "@/components/datasets/DatasetExplorer";
 import { loadAllResearchData } from "@/lib/researchData";
 
 export const metadata: Metadata = { title: "Live Research Lab | TopoAE" };
@@ -16,6 +17,7 @@ export const metadata: Metadata = { title: "Live Research Lab | TopoAE" };
 type Json = any;
 
 const STEPS = [
+  { id: "dataset", n: "00", t: "Your data", d: "10 real datasets or your own CSV" },
   { id: "data", n: "01", t: "Data", d: "Synthetic beam testbed + 15 years of real PA NBI records" },
   { id: "twin", n: "02", t: "Physics twin", d: "FE girder, modes, curvature damage localisation" },
   { id: "topology", n: "03", t: "Topology", d: "Takens embedding, Rips H0/H1 persistence" },
@@ -121,10 +123,10 @@ export default function LabPage() {
             From a vibrating girder to a 50-year forecast, <span className="text-[#ea580c]">computed live</span>
           </h1>
           <p className="max-w-3xl text-base leading-relaxed text-muted-foreground">
-            This lab runs the full TopoAE pipeline in your browser: a finite-element digital twin, topological data analysis of
-            the vibration, Bayesian changepoint detection over a simulated year, and the real Pennsylvania NBI fleet and
-            deterioration models. Every chart is computed from the project&apos;s equations or read from its result files in{" "}
-            <code className="rounded bg-muted px-1 font-mono text-sm">results/</code>.
+            This lab runs the full TopoAE pipeline in your browser on whichever dataset you pick or upload—inventory clustering
+            and Markov life modelling, temperature-compensated modal tracking, or raw vibration topology and BOCD—with the
+            Pennsylvania study kept below as the reference case. Every chart is computed from the project&apos;s equations or
+            read from its result files in <code className="rounded bg-muted px-1 font-mono text-sm">results/</code>.
           </p>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <Kpi v={cv.TopoAE_RandomForest.f1_macro.toFixed(3)} l="TopoAE RF macro F1" s={`vs ${hold["1D_Residual_CNN"].f1_macro.toFixed(3)} for the 1D CNN`} />
@@ -135,6 +137,8 @@ export default function LabPage() {
         </header>
 
         <LabNav steps={STEPS} />
+
+        <DatasetExplorer />
 
         {/* 01 data */}
         <section id="data" className="scroll-mt-24 space-y-4">

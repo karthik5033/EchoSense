@@ -61,5 +61,5 @@ const rows = Array.from({ length: n }, (_, i) => [String(i / fs), String(Math.si
 const acc = D.toAcceleration({ header: ["time_s", "ch1"], rows });
 assert.ok(Math.abs(acc.fs - 200) < 1e-6);
 const ca = D.analyseChannel(acc, "ch1");
-assert.ok(ca.modesHz.some((f) => Math.abs(f - 5) < 0.3) && ca.modesHz.some((f) => Math.abs(f - 12) < 0.3), `modes ${ca.modesHz}`);
+assert.ok(ca.modesHz.some((f) => Math.abs(f - 5) < 0.1) && ca.modesHz.some((f) => Math.abs(f - 12) < 0.1), `modes ${ca.modesHz}`);
 console.log("datasets.check ok");

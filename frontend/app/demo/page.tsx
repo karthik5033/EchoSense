@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { ResearchShell } from "@/components/layout/ResearchShell";
 import { FacultyDemo, type FacultyDemoData } from "@/components/demo/FacultyDemo";
+import { DatasetExplorer } from "@/components/datasets/DatasetExplorer";
 import { loadAllResearchData } from "@/lib/researchData";
 
 export const metadata: Metadata = { title: "Faculty Demo | TopoAE" };
@@ -53,6 +54,12 @@ export default function DemoPage() {
   return (
     <ResearchShell>
       <FacultyDemo data={data} />
+      <div className="mx-auto max-w-6xl space-y-6 px-4 pb-12 sm:px-6">
+        <div className="border-t border-border pt-10">
+          <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">Try it on another bridge</h2>
+        </div>
+        <DatasetExplorer />
+      </div>
     </ResearchShell>
   );
 }

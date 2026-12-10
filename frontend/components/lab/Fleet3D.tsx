@@ -29,7 +29,7 @@ export interface Fleet3DData {
 const AX = { x: (a: number) => (a / 90) * 16 - 8, y: (s: number) => ((Math.log10(s) - 0.8) / 1.2) * 10, z: (adt: number) => ((Math.log10(adt) - 2) / 3.6) * 16 - 8 };
 const poorColor = (p: number) => new THREE.Color().setHSL(0.33 * (1 - Math.min(1, p / 0.35)), 0.8, 0.5);
 
-export function Fleet3D({ data }: { data: Fleet3DData }) {
+export function Fleet3D({ data, sectionId = "fleet" }: { data: Fleet3DData; sectionId?: string }) {
   const box = useRef<HTMLDivElement>(null);
   const { ctx, ready } = useThreeScene(box, { camera: [18, 14, 20], target: [0, 4, 0] });
   const [sel, setSel] = useState(data.bridge.cluster);
@@ -118,7 +118,7 @@ export function Fleet3D({ data }: { data: Fleet3DData }) {
   const mats = Object.entries(c.materials).map(([k, v]) => ({ k, v }));
 
   return (
-    <section id="fleet" className="scroll-mt-24 space-y-4">
+    <section id={sectionId} className="scroll-mt-24 space-y-4">
       <SectionHead step="06" label="Fleet · real Pennsylvania NBI data" title="Where the case-study bridge sits in a 26,828-bridge fleet">
         k-means (k = 4, chosen by a k = 2…8 sweep) on age, span, length, deck width, traffic and structure kind, over{" "}
         {data.panel.rows.toLocaleString("en-US")} bridge-year rows ({data.panel.years}). Sphere size is the number of bridges and colour is the share

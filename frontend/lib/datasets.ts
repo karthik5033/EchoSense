@@ -5,7 +5,7 @@
 //   acceleration – raw accelerometer channels with a time column              -> PSD modes, Takens/H0 topology, BOCD on RMS
 import type { Fleet3DData, FleetCluster } from "@/components/lab/Fleet3D";
 import type { DeteriorationLabData } from "@/components/lab/DeteriorationLab";
-import { bocd, expectedTimeToAbsorb, welchPSD } from "@/lib/labScience";
+import { bocd, expectedTimeToAbsorb, peakFrequency, welchPSD } from "@/lib/labScience";
 import { chooseTau, h0Deaths, persistenceEntropy, standardize, takensEmbed } from "@/lib/beamDemo";
 
 // ---------------------------------------------------------------- CSV
@@ -448,7 +448,7 @@ export function analyseChannel(s: AccelSeries, name: string): ChannelAnalysis {
   // modes: local maxima at least 1 Hz apart, strongest first
   const peaks = spec.filter((d, i) => i > 0 && i < spec.length - 1 && d.p > spec[i - 1].p && d.p >= spec[i + 1].p).sort((a, b) => b.p - a.p);
   const modesHz: number[] = [];
-  for (const p of peaks) { if (modesHz.every((f) => Math.abs(f - p.f) > Math.max(1, 3 * df))) modesHz.push(+p.f.toFixed(2)); if (modesHz.length === 4) break; }
+  for (const p of peaks) { if (modesHz.every((f) => Math.abs(f - p.f) > Math.max(1, 3 * df))) modesHz.push(+peakFrequency(psd, df, p.f - df, p.f + df).toFixed(2)); if (modesHz.length === 4) break; }
   // topology on a short standardised excerpt around the strongest response
   const w = Math.min(x.length, 2000);
   let start = 0, best = -1;
