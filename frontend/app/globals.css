@@ -3,26 +3,26 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  --background: #ffffff;
-  --foreground: #09090b;
+  --background: #f8fafc;
+  --foreground: #0f172a;
   
   --card: #ffffff;
-  --card-foreground: #09090b;
+  --card-foreground: #0f172a;
   
   --popover: #ffffff;
-  --popover-foreground: #09090b;
+  --popover-foreground: #0f172a;
   
-  --primary: #09090b;
+  --primary: #1e3a8a;
   --primary-foreground: #ffffff;
   
-  --secondary: #f4f4f5;
-  --secondary-foreground: #09090b;
+  --secondary: #f1f5f9;
+  --secondary-foreground: #0f172a;
   
-  --muted: #f4f4f5;
-  --muted-foreground: #71717a;
+  --muted: #f1f5f9;
+  --muted-foreground: #475569;
   
-  --accent: #e4e4e7;
-  --accent-foreground: #09090b;
+  --accent: #e2e8f0;
+  --accent-foreground: #0f172a;
   
   --destructive: #ef4444;
   --destructive-foreground: #ffffff;
@@ -30,9 +30,9 @@
   --success: #10b981;
   --warning: #f59e0b;
   
-  --border: #e4e4e7;
-  --input: #e4e4e7;
-  --ring: #18181b;
+  --border: #cbd5e1;
+  --input: #cbd5e1;
+  --ring: #1d4ed8;
   
   --radius: 0.5rem;
 
@@ -230,3 +230,35 @@ body {
 }
 
 
+
+
+/* ---------------------------------------------------------------------------
+   Dark-mode remap for pages written with fixed light Tailwind colours
+   (slate/white/tinted panels). One place, so every route follows the theme
+   toggle without rewriting hundreds of class names. Badge fills (bg-*-600/700
+   with text-white) keep their colour in both themes.
+--------------------------------------------------------------------------- */
+.dark .bg-white, .dark .bg-slate-50, .dark .print\:bg-white { background-color: var(--card); }
+.dark .bg-slate-100, .dark .bg-slate-200, .dark .hover\:bg-slate-100:hover { background-color: var(--muted); }
+.dark .bg-slate-600 { background-color: #475569; }
+.dark .text-slate-900, .dark .text-slate-800, .dark .text-black, .dark .text-blue-950, .dark .text-blue-900 { color: var(--foreground); }
+.dark .text-slate-700, .dark .text-slate-600 { color: #cbd5e1; }
+.dark .text-slate-500, .dark .text-slate-400 { color: var(--muted-foreground); }
+.dark .text-blue-800 { color: #93c5fd; }
+.dark .text-red-700, .dark .text-red-800 { color: #fca5a5; }
+.dark .text-orange-800 { color: #fdba74; }
+.dark .text-amber-800, .dark .text-amber-900, .dark .text-amber-950 { color: #fcd34d; }
+.dark .text-emerald-800, .dark .text-emerald-950 { color: #6ee7b7; }
+.dark .border-slate-100, .dark .border-slate-200, .dark .border-slate-300, .dark .divide-slate-200 > * + * { border-color: var(--border); }
+.dark .bg-blue-50, .dark .bg-blue-50\/50 { background-color: rgb(59 130 246 / 0.10); }
+.dark .bg-red-50, .dark .bg-red-50\/40 { background-color: rgb(239 68 68 / 0.10); }
+.dark .bg-amber-50 { background-color: rgb(245 158 11 / 0.10); }
+.dark .bg-orange-50 { background-color: rgb(249 115 22 / 0.10); }
+.dark .bg-emerald-50 { background-color: rgb(16 185 129 / 0.10); }
+.dark .border-blue-200, .dark .border-blue-300 { border-color: rgb(59 130 246 / 0.40); }
+.dark .border-red-200, .dark .border-red-300 { border-color: rgb(239 68 68 / 0.40); }
+.dark .border-amber-200, .dark .border-amber-300 { border-color: rgb(245 158 11 / 0.40); }
+.dark .border-orange-200 { border-color: rgb(249 115 22 / 0.40); }
+.dark .border-emerald-200, .dark .border-emerald-300 { border-color: rgb(16 185 129 / 0.40); }
+.dark .fill-slate-600, .dark .fill-slate-700, .dark .fill-slate-800 { fill: #cbd5e1; }
+.dark .fill-blue-950, .dark .fill-red-900 { fill: var(--foreground); }

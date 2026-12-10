@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { useTheme } from "@/lib/ThemeContext";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -11,6 +12,8 @@ import {
   GitBranch,
   Home,
   Menu,
+  Moon,
+  Sun,
   Presentation,
   FlaskConical,
   Upload,
@@ -29,26 +32,6 @@ const SIDEBAR_LINKS = [
   { href: "/docs", label: "Docs & CLI", icon: FileCheck2 },
 ] as const;
 
-const LIGHT_THEME_VARS: React.CSSProperties = {
-  "--background": "#f8fafc",
-  "--foreground": "#0f172a",
-  "--card": "#ffffff",
-  "--card-foreground": "#0f172a",
-  "--popover": "#ffffff",
-  "--popover-foreground": "#0f172a",
-  "--primary": "#1e3a8a",
-  "--primary-foreground": "#ffffff",
-  "--secondary": "#f1f5f9",
-  "--secondary-foreground": "#0f172a",
-  "--muted": "#f1f5f9",
-  "--muted-foreground": "#475569",
-  "--accent": "#e2e8f0",
-  "--accent-foreground": "#0f172a",
-  "--border": "#cbd5e1",
-  "--input": "#cbd5e1",
-  "--ring": "#1d4ed8",
-} as React.CSSProperties;
-
 function isRouteActive(pathname: string | null, href: string): boolean {
   if (!pathname) return false;
   if (href === "/") return pathname === "/";
@@ -58,12 +41,10 @@ function isRouteActive(pathname: string | null, href: string): boolean {
 export function TopoAEShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const { theme, toggleTheme } = useTheme();
 
   return (
-    <div
-      style={LIGHT_THEME_VARS}
-      className="light min-h-screen bg-slate-50 text-slate-800 font-sans print:bg-white print:text-black"
-    >
+    <div className="min-h-screen bg-background text-foreground font-sans print:bg-white print:text-black">
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-md focus:bg-blue-800 focus:px-3 focus:py-2 focus:text-xs focus:font-semibold focus:text-white"
@@ -116,6 +97,16 @@ export function TopoAEShell({ children }: { children: React.ReactNode }) {
                 EXTRAPOLATED
               </span>
             </div>
+
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
+              title={theme === "dark" ? "Light mode" : "Dark mode"}
+              className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-slate-200 text-slate-700 hover:bg-slate-100 print:hidden"
+            >
+              {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+            </button>
 
             <button
               type="button"

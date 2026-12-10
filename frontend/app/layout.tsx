@@ -32,7 +32,13 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={`dark h-full antialiased ${inter.variable}`} suppressHydrationWarning>
-      <body className={`min-h-full flex flex-col font-sans ${inter.className} bg-[#19191c] text-[#e4e4e7] transition-colors duration-200 selection:bg-[#FF5500] selection:text-white`}>
+      <head>
+        <script
+          // apply the saved theme before first paint so light-mode users do not see a dark flash
+          dangerouslySetInnerHTML={{ __html: `try{var t=localStorage.getItem("template_theme");if(t==="light"){document.documentElement.classList.remove("dark");document.documentElement.classList.add("light")}}catch(e){}` }}
+        />
+      </head>
+      <body className={`min-h-full flex flex-col font-sans ${inter.className} bg-background text-foreground transition-colors duration-200 selection:bg-[#FF5500] selection:text-white`}>
         <ThemeProvider>
           <AuthProvider>
             <LanguageProvider>
