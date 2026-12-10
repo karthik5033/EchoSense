@@ -10,16 +10,35 @@ const PA_BOUNDS = {
   maxLat: 42.27,
 };
 
+// Pennsylvania border as [lon, lat], clockwise from the SW corner. Simplified (~0.05°):
+// Ohio line, Erie shoreline, NY line, Delaware River, Delaware arc, Mason-Dixon line.
+const PA_OUTLINE: Array<[number, number]> = [
+  [-80.52, 39.72], [-80.52, 41.98], [-79.76, 42.27], [-79.76, 42.0], [-75.36, 42.0],
+  [-75.28, 41.95], [-75.06, 41.77], [-75.06, 41.61], [-74.91, 41.48], [-74.69, 41.36],
+  [-74.8, 41.32], [-74.86, 41.22], [-75.0, 41.09], [-75.14, 40.97], [-75.21, 40.69],
+  [-75.19, 40.59], [-75.06, 40.53], [-74.95, 40.36], [-74.79, 40.22], [-74.85, 40.1],
+  [-75.14, 39.95], [-75.36, 39.85], [-75.42, 39.8], [-75.49, 39.83], [-75.57, 39.84],
+  [-75.66, 39.82], [-75.74, 39.77], [-75.79, 39.72],
+];
+
+// Equirectangular projection scaled by cos(41°) so the state keeps its true shape.
+const PA_X_STRETCH = Math.cos((41 * Math.PI) / 180);
+const PA_SCALE = 150 / (PA_BOUNDS.maxLat - PA_BOUNDS.minLat); // 150 px tall
+const PA_OFFSET_X = (320 - (PA_BOUNDS.maxLon - PA_BOUNDS.minLon) * PA_X_STRETCH * PA_SCALE) / 2;
+
 function projectPaCoord(latDeg: number, lonDeg: number): { x: number; y: number } {
-  const xRatio = (lonDeg - PA_BOUNDS.minLon) / (PA_BOUNDS.maxLon - PA_BOUNDS.minLon);
-  const yRatio = (PA_BOUNDS.maxLat - latDeg) / (PA_BOUNDS.maxLat - PA_BOUNDS.minLat);
-  const clampedX = Math.max(0, Math.min(1, xRatio));
-  const clampedY = Math.max(0, Math.min(1, yRatio));
+  const lon = Math.max(PA_BOUNDS.minLon, Math.min(PA_BOUNDS.maxLon, lonDeg));
+  const lat = Math.max(PA_BOUNDS.minLat, Math.min(PA_BOUNDS.maxLat, latDeg));
   return {
-    x: 24 + clampedX * 268,
-    y: 26 + clampedY * 130,
+    x: PA_OFFSET_X + (lon - PA_BOUNDS.minLon) * PA_X_STRETCH * PA_SCALE,
+    y: 22 + (PA_BOUNDS.maxLat - lat) * PA_SCALE,
   };
 }
+
+const PA_OUTLINE_POINTS = PA_OUTLINE.map(([lon, lat]) => {
+  const { x, y } = projectPaCoord(lat, lon);
+  return `${x.toFixed(1)},${y.toFixed(1)}`;
+}).join(" ");
 
 function toScaleX(val: number, maxTick: number): number {
   const clamped = Math.max(0, Math.min(maxTick, val));
@@ -110,10 +129,10 @@ export function CaseStudyView({ data }: { data: CaseStudyData }) {
               viewBox="0 0 320 185"
               className="h-28 w-full max-w-[220px]"
               role="img"
-              aria-label="Schematic Pennsylvania outline showing NBI bridge coordinates"
+              aria-label="Pennsylvania outline showing NBI bridge coordinates"
             >
               <polygon
-                points="24,42 36,30 48,26 266,26 284,48 292,76 286,104 294,126 276,144 260,156 24,156 24,42"
+                points={PA_OUTLINE_POINTS}
                 fill="#e2e8f0"
                 stroke="#64748b"
                 strokeWidth="2"
