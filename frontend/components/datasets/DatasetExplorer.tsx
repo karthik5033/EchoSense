@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { useSelectedBridge } from "@/lib/selectedBridge";
 import { AlertCircle, ExternalLink, Loader2, Upload } from "lucide-react";
 import {
   Area,
@@ -277,7 +278,7 @@ export function DatasetExplorer() {
         )}
       </div>
 
-      {parsed?.kind === "inventory" && <InventoryView key={parsed.key} table={parsed.table} datasetKey={parsed.key} />}
+      {parsed?.kind === "inventory" && <InventoryView key={parsed.key} table={parsed.table} datasetKey={parsed.key} datasetLabel={parsed.label} />}
       {parsed?.kind === "monitoring" && <MonitoringView key={parsed.key} table={parsed.table} datasetKey={parsed.key} />}
       {parsed?.kind === "acceleration" && <AccelerationView key={parsed.key} table={parsed.table} />}
     </section>
@@ -285,7 +286,7 @@ export function DatasetExplorer() {
 }
 
 // ================================================================ 1. INVENTORY
-function InventoryView({ table, datasetKey }: { table: Table; datasetKey: string }) {
+function InventoryView({ table, datasetKey, datasetLabel }: { table: Table; datasetKey: string; datasetLabel: string }) {
   const bridges = useMemo(() => toBridges(table), [table]);
   const latestBridges = useMemo(
     () => latest(bridges).sort((a, b) => a.id.localeCompare(b.id)),
@@ -302,6 +303,11 @@ function InventoryView({ table, datasetKey }: { table: Table; datasetKey: string
     () => latestBridges.find((b) => b.id === selectedBridgeId) ?? fallbackTarget,
     [latestBridges, selectedBridgeId, fallbackTarget],
   );
+
+  const { setBridge } = useSelectedBridge();
+  useEffect(() => {
+    if (target) setBridge({ id: target.id, span: target.span, built: target.built, dataset: datasetLabel });
+  }, [target, datasetLabel, setBridge]);
 
   const shares = useMemo(() => conditionShares(latestBridges), [latestBridges]);
   const ageCurve = useMemo(() => conditionByAge(latestBridges), [latestBridges]);

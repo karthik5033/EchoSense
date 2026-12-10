@@ -224,24 +224,24 @@ export function ResultsExplorerClient({
   return (
     <Tabs defaultValue="stage2" className="space-y-6">
       <TabsList className="flex h-auto flex-wrap gap-1 border border-slate-200 bg-slate-100 p-1 text-slate-700">
-        <TabsTrigger value="stage2" className="data-[state=active]:bg-white data-[state=active]:text-blue-900">
+        <TabsTrigger value="stage2" className="data-[state=active]:bg-white data-[state=active]:text-slate-900">
           Stage 2: Vibration TDA (SYNTHETIC)
         </TabsTrigger>
-        <TabsTrigger value="stage3" className="data-[state=active]:bg-white data-[state=active]:text-blue-900">
+        <TabsTrigger value="stage3" className="data-[state=active]:bg-white data-[state=active]:text-slate-900">
           Stage 3: PA NBI Fleet (REAL)
         </TabsTrigger>
-        <TabsTrigger value="stage4" className="data-[state=active]:bg-white data-[state=active]:text-blue-900">
+        <TabsTrigger value="stage4" className="data-[state=active]:bg-white data-[state=active]:text-slate-900">
           Stage 4: Capacity &amp; Markov
         </TabsTrigger>
-        <TabsTrigger value="figures" className="data-[state=active]:bg-white data-[state=active]:text-blue-900">
+        <TabsTrigger value="figures" className="data-[state=active]:bg-white data-[state=active]:text-slate-900">
           Publication Figures ({figures.length})
         </TabsTrigger>
       </TabsList>
 
       {/* STAGE 2 */}
       <TabsContent value="stage2" className="space-y-6">
-        <div className="rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm">
-          <p className="font-semibold text-amber-900">
+        <div className="rounded-lg border border-slate-200 bg-slate-50 p-4 text-sm">
+          <p className="font-semibold text-orange-700">
             Provenance &amp; Negative Result Notice ({stage2Pipeline.dataset_summary.dataset_name})
           </p>
           <p className="mt-1 text-slate-700">
@@ -522,8 +522,8 @@ export function ResultsExplorerClient({
 
       {/* STAGE 3 */}
       <TabsContent value="stage3" className="space-y-6">
-        <div className="rounded-lg border border-emerald-300 bg-emerald-50 p-4 text-sm">
-          <p className="font-semibold text-emerald-950">
+        <div className="rounded-lg border border-slate-200 bg-slate-50 p-4 text-sm">
+          <p className="font-semibold text-slate-800">
             Real FHWA Pennsylvania NBI Fleet Panel (2011–2025)
           </p>
           <p className="mt-1 text-slate-700">
@@ -702,8 +702,8 @@ export function ResultsExplorerClient({
 
       {/* STAGE 4 */}
       <TabsContent value="stage4" className="space-y-6">
-        <div className="rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm">
-          <p className="font-semibold text-amber-950">
+        <div className="rounded-lg border border-slate-200 bg-slate-50 p-4 text-sm">
+          <p className="font-semibold text-orange-700">
             Simplified Single-Span Model &amp; Extrapolation Caveat ({stage4Capacity.bridge_id})
           </p>
           <p className="mt-1 text-slate-700">

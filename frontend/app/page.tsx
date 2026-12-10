@@ -62,7 +62,7 @@ export default function HomePage() {
           </div>
 
           {/* Transparent Caveat Banner */}
-          <div className="rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm leading-relaxed text-slate-800 print:bg-white">
+          <div className="rounded-lg border border-slate-200 bg-slate-50 p-4 text-sm leading-relaxed text-slate-800 print:bg-white">
             <p className="font-semibold text-slate-900">Data Provenance &amp; Key Research Caveats</p>
             <ul className="mt-2 list-disc space-y-1.5 pl-5 text-slate-700">
               <li>
@@ -100,7 +100,7 @@ export default function HomePage() {
           <div className="flex flex-wrap gap-3">
             <Link
               href="/upload/bridges"
-              className="inline-flex items-center gap-2 rounded-md bg-blue-800 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-900"
+              className="inline-flex items-center gap-2 rounded-md bg-orange-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-orange-600"
             >
               Try Bridge Table Upload
               <ArrowRight className="h-4 w-4" />

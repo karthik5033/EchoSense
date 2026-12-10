@@ -4,11 +4,11 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { Pause, Play, Truck } from "lucide-react";
 import { CartesianGrid, Legend, Line, LineChart, ReferenceArea, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { curvatureDamageIndex, elementStiffnessFactors, frequencyLocalisation, N_ELEM, solveModes, staticDeflection } from "@/lib/labScience";
+import { curvatureDamageIndex, elementStiffnessFactors, f1ForSpan, frequencyLocalisation, N_ELEM, REF_SPAN_M, solveModes, staticDeflection } from "@/lib/labScience";
+import { useSelectedBridge } from "@/lib/selectedBridge";
 import { cn } from "@/lib/utils";
 import { heat, makeLabel, useThreeScene } from "./useThreeScene";
 
-const SPAN = 30; // m, Stage 2 testbed girder
 const WIDTH = 9;
 const SEG = N_ELEM * 2;
 const ACCENT = "#ea580c";
@@ -34,9 +34,19 @@ function mac(a: number[], b: number[]) {
   return dot(a, b) ** 2 / (dot(a, a) * dot(b, b));
 }
 
+/** Uses the bridge picked in "Your data" when there is one (its NBI span), otherwise the 30 m Stage 2 testbed girder. */
 export function BridgeTwin3D() {
+  const { bridge } = useSelectedBridge();
+  const span = bridge && Number.isFinite(bridge.span) && bridge.span >= 4 ? Math.min(150, bridge.span) : REF_SPAN_M;
+  // remount on span change so the WebGL scene is rebuilt at the new length
+  return <Twin key={`${bridge?.id ?? "testbed"}-${span}`} span={span} bridge={span === REF_SPAN_M && !bridge ? null : bridge} />;
+}
+
+function Twin({ span: SPAN, bridge }: { span: number; bridge: ReturnType<typeof useSelectedBridge>["bridge"] }) {
   const box = useRef<HTMLDivElement>(null);
-  const { ctx, ready } = useThreeScene(box, { camera: [-24, 14, 26], target: [0, -1, 0] });
+  const zoom = Math.min(4, Math.max(0.45, SPAN / REF_SPAN_M));
+  const { ctx, ready } = useThreeScene(box, { camera: [-24 * zoom, 14 * zoom, 26 * zoom], target: [0, -1, 0] });
+  const f1 = f1ForSpan(SPAN);
   const [location, setLocation] = useState(0.62);
   const [severity, setSeverity] = useState(0.4);
   const [temp, setTemp] = useState(20);
@@ -48,8 +58,8 @@ export function BridgeTwin3D() {
   const [noiseSeed, setNoiseSeed] = useState(1);
 
   const factors = useMemo(() => elementStiffnessFactors({ location, severity, width: 0.1 }), [location, severity]);
-  const healthy = useMemo(() => solveModes(elementStiffnessFactors(null), temp), [temp]);
-  const damaged = useMemo(() => solveModes(factors, temp), [factors, temp]);
+  const healthy = useMemo(() => solveModes(elementStiffnessFactors(null), temp, 4, f1), [temp, f1]);
+  const damaged = useMemo(() => solveModes(factors, temp, 4, f1), [factors, temp, f1]);
   const dIndex = useMemo(() => (severity > 0 ? curvatureDamageIndex(healthy, damaged) : healthy.curvatures[0].map(() => 0)), [healthy, damaged, severity]);
   const located = (dIndex.indexOf(Math.max(...dIndex)) + 0.5) / N_ELEM;
 
@@ -149,7 +159,7 @@ export function BridgeTwin3D() {
     }
     truck.position.z = 1.6;
     root.add(truck);
-    const dims = makeLabel("30 m simply-supported girder", "#cbd5e1", 1);
+    const dims = makeLabel(`${SPAN.toFixed(1)} m simply-supported girder`, "#cbd5e1", Math.max(1, zoom));
     dims.position.set(0, -7.6, WIDTH / 2 + 3);
     root.add(dims);
 
@@ -222,7 +232,11 @@ export function BridgeTwin3D() {
   return (
     <section id="twin" className="scroll-mt-24 space-y-4">
       <SectionHead step="02" label="Physics · finite-element digital twin" title="3D bridge twin: damage you can see in the mode shapes">
-        A 30-element Hermite Euler–Bernoulli model of the 30 m testbed girder, solved in your browser (generalised eigenproblem
+        {bridge ? (
+          <>Bridge <b className="font-mono">{bridge.id}</b> from {bridge.dataset} (built {bridge.built}): its {SPAN.toFixed(1)} m NBI span drives this
+          model, with an <i>assumed</i> healthy f₁ = {f1.toFixed(2)} Hz from the span trend f₁ ∝ L<sup>−0.9</sup>. Pick another bridge in step 00 to rebuild it.{" "}</>
+        ) : null}
+        A 30-element Hermite Euler–Bernoulli model of the {SPAN.toFixed(1)} m girder, solved in your browser (generalised eigenproblem
         K φ = ω² M φ). Put a stiffness loss anywhere on the span: the frequencies drop a little, but the <b>curvature mode shapes</b>{" "}
         kink exactly at the damage, which is how the twin localises it.
       </SectionHead>

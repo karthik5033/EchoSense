@@ -12,7 +12,7 @@
   --popover: #ffffff;
   --popover-foreground: #0f172a;
   
-  --primary: #1e3a8a;
+  --primary: #ea580c;
   --primary-foreground: #ffffff;
   
   --secondary: #f1f5f9;
@@ -32,7 +32,7 @@
   
   --border: #cbd5e1;
   --input: #cbd5e1;
-  --ring: #1d4ed8;
+  --ring: #ea580c;
   
   --radius: 0.5rem;
 
@@ -64,7 +64,7 @@
   --popover: #1c1c22;
   --popover-foreground: #fafafa;
   
-  --primary: #FF5500;
+  --primary: #ea580c;
   --primary-foreground: #ffffff;
   
   --secondary: #222228;
@@ -262,3 +262,5 @@ body {
 .dark .border-emerald-200, .dark .border-emerald-300 { border-color: rgb(16 185 129 / 0.40); }
 .dark .fill-slate-600, .dark .fill-slate-700, .dark .fill-slate-800 { fill: #cbd5e1; }
 .dark .fill-blue-950, .dark .fill-red-900 { fill: var(--foreground); }
+.dark .text-orange-700 { color: #fb923c; }
+.dark .bg-orange-50\/50 { background-color: rgb(249 115 22 / 0.08); }

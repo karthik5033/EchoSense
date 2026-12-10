@@ -72,7 +72,7 @@ export function CaseStudyView({ data }: { data: CaseStudyData }) {
         <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
           <div className="min-w-0 flex-1 space-y-2.5">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="rounded-full bg-blue-700 px-2.5 py-0.5 text-[11px] font-semibold text-white">
+              <span className="rounded-full border border-slate-300 bg-white px-2.5 py-0.5 text-[11px] font-semibold text-slate-700">
                 REAL_PA_NBI
               </span>
               <h2 className="text-base font-bold text-slate-900">Bridge facts</h2>
@@ -121,8 +121,8 @@ export function CaseStudyView({ data }: { data: CaseStudyData }) {
               />
               {pin && (
                 <g transform={`translate(${pin.x}, ${pin.y})`}>
-                  <circle cx="0" cy="-10" r="8" fill="#1d4ed8" />
-                  <path d="M -6,-5 L 0,4 L 6,-5 Z" fill="#1d4ed8" />
+                  <circle cx="0" cy="-10" r="8" fill="#ea580c" />
+                  <path d="M -6,-5 L 0,4 L 6,-5 Z" fill="#ea580c" />
                   <circle cx="0" cy="-10" r="3" fill="#ffffff" />
                 </g>
               )}
@@ -147,16 +147,16 @@ export function CaseStudyView({ data }: { data: CaseStudyData }) {
       <section className="space-y-4 rounded-lg border border-slate-200 bg-white p-4 shadow-xs sm:p-5">
         <div className="flex flex-wrap items-center gap-2">
           <h2 className="text-base font-bold text-slate-900">How much load can it carry?</h2>
-          <span className="rounded-full bg-amber-600 px-2.5 py-0.5 text-[11px] font-semibold text-white">
+          <span className="rounded-full border border-slate-300 bg-white px-2.5 py-0.5 text-[11px] font-semibold text-slate-700">
             ASSUMED
           </span>
-          <span className="rounded-full bg-red-700 px-2.5 py-0.5 text-[11px] font-semibold text-white">
+          <span className="rounded-full border border-slate-300 bg-white px-2.5 py-0.5 text-[11px] font-semibold text-slate-700">
             CALIBRATED
           </span>
         </div>
 
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          <div className="rounded-md border border-blue-300 bg-blue-50/50 p-4 print:bg-white">
+          <div className="rounded-md border border-orange-200 bg-orange-50/50 p-4 print:bg-white">
             <h3 className="text-sm font-semibold text-slate-900">
               Uncalibrated range, Fair condition (factor {loadCapacity.conditionFactor}, assumed
               section)
@@ -193,11 +193,11 @@ export function CaseStudyView({ data }: { data: CaseStudyData }) {
                 width={Math.max(4, xUncalMax - xUncalMin)}
                 height="12"
                 rx="2"
-                fill="#93c5fd"
-                stroke="#2563eb"
+                fill="#fdba74"
+                stroke="#ea580c"
                 strokeWidth="1"
               />
-              <rect x={xUncalMed - 3} y="35" width="6" height="18" rx="1" fill="#1e3a8a" />
+              <rect x={xUncalMed - 3} y="35" width="6" height="18" rx="1" fill="#9a3412" />
 
               <text
                 x={xUncalMin}
@@ -211,7 +211,7 @@ export function CaseStudyView({ data }: { data: CaseStudyData }) {
                 x={xUncalMed}
                 y="27"
                 textAnchor="middle"
-                className="fill-blue-950 text-[10px] font-bold"
+                className="fill-slate-800 text-[10px] font-bold"
               >
                 {loadCapacity.uncalibratedRfInvMedian.toFixed(2)}
               </text>
@@ -245,12 +245,12 @@ export function CaseStudyView({ data }: { data: CaseStudyData }) {
               </text>
             </svg>
 
-            <p className="mt-1 text-center text-xs font-semibold text-blue-900">
+            <p className="mt-1 text-center text-xs font-semibold text-slate-900">
               Inconclusive: underestimates PennDOT ratings
             </p>
           </div>
 
-          <div className="rounded-md border border-red-300 bg-red-50/40 p-4 print:bg-white">
+          <div className="rounded-md border border-slate-200 bg-slate-50/40 p-4 print:bg-white">
             <h3 className="text-sm font-semibold text-slate-900">
               Calibrated scenario (fitted to PennDOT rating)
             </h3>
@@ -271,12 +271,12 @@ export function CaseStudyView({ data }: { data: CaseStudyData }) {
                 strokeDasharray="3 3"
                 strokeWidth="1.2"
               />
-              <circle cx={xCal} cy="44" r="5" fill="#b91c1c" />
+              <circle cx={xCal} cy="44" r="5" fill="#ea580c" />
               <text
                 x={xCal}
                 y="30"
                 textAnchor="middle"
-                className="fill-red-900 text-[10px] font-bold"
+                className="fill-slate-800 text-[10px] font-bold"
               >
                 {loadCapacity.calibratedRfInv.toFixed(2)}
               </text>
@@ -302,7 +302,7 @@ export function CaseStudyView({ data }: { data: CaseStudyData }) {
               </text>
             </svg>
 
-            <p className="mt-1 text-center text-xs font-semibold text-red-800">
+            <p className="mt-1 text-center text-xs font-semibold text-orange-700">
               Calibrated, not validated
             </p>
           </div>
@@ -330,7 +330,7 @@ export function CaseStudyView({ data }: { data: CaseStudyData }) {
               <h2 className="text-base font-bold text-slate-900">
                 How much more traffic can it take?
               </h2>
-              <span className="rounded-full bg-amber-600 px-2.5 py-0.5 text-[11px] font-semibold text-white">
+              <span className="rounded-full border border-slate-300 bg-white px-2.5 py-0.5 text-[11px] font-semibold text-slate-700">
                 ASSUMED
               </span>
             </div>
@@ -380,10 +380,10 @@ export function CaseStudyView({ data }: { data: CaseStudyData }) {
               <h2 className="text-base font-bold text-slate-900">
                 When will it reach Poor condition?
               </h2>
-              <span className="rounded-full bg-blue-700 px-2.5 py-0.5 text-[11px] font-semibold text-white">
+              <span className="rounded-full border border-slate-300 bg-white px-2.5 py-0.5 text-[11px] font-semibold text-slate-700">
                 REAL_PA_NBI
               </span>
-              <span className="rounded-full bg-orange-600 px-2.5 py-0.5 text-[11px] font-semibold text-white">
+              <span className="rounded-full border border-slate-300 bg-white px-2.5 py-0.5 text-[11px] font-semibold text-slate-700">
                 EXTRAPOLATED
               </span>
             </div>
@@ -396,14 +396,14 @@ export function CaseStudyView({ data }: { data: CaseStudyData }) {
             <div className="space-y-1.5 pt-1">
               <div className="relative h-3 w-full rounded bg-slate-200">
                 <div
-                  className="absolute top-0 h-3 rounded bg-blue-300"
+                  className="absolute top-0 h-3 rounded bg-orange-300"
                   style={{
                     left: `${Math.max(0, Math.min(100, ciLeftPct))}%`,
                     width: `${Math.max(4, Math.min(100 - ciLeftPct, ciWidthPct))}%`,
                   }}
                 />
                 <div
-                  className="absolute -top-0.5 h-4 w-1 rounded bg-blue-900"
+                  className="absolute -top-0.5 h-4 w-1 rounded bg-orange-600"
                   style={{
                     left: `${Math.max(0, Math.min(99, rawLeftPct))}%`,
                   }}

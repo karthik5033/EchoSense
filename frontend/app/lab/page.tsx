@@ -9,6 +9,7 @@ import { LabNav } from "@/components/lab/LabNav";
 import { PresenterTour } from "@/components/lab/PresenterTour";
 import { DatasetExplorer } from "@/components/datasets/DatasetExplorer";
 import { loadAllResearchData } from "@/lib/researchData";
+import { SelectedBridgeProvider } from "@/lib/selectedBridge";
 
 export const metadata: Metadata = { title: "Live Research Lab | TopoAE" };
 
@@ -115,6 +116,7 @@ export default function LabPage() {
 
   return (
     <ResearchShell>
+      <SelectedBridgeProvider>
       <div className="mx-auto max-w-7xl space-y-16 px-4 py-10 sm:px-6">
         {/* hero */}
         <header className="space-y-6">
@@ -206,6 +208,7 @@ export default function LabPage() {
         </footer>
       </div>
       <PresenterTour />
+      </SelectedBridgeProvider>
     </ResearchShell>
   );
 }

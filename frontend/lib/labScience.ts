@@ -11,6 +11,17 @@
 import { modulusFactor, persistenceEntropy, h0Deaths, simulateAcceleration, standardize, takensEmbed, chooseTau, SAMPLE_RATE } from "@/lib/beamDemo";
 
 export const F1_REF_HZ = 2.54;
+export const REF_SPAN_M = 30;
+
+/**
+ * ASSUMED first bending frequency for a simply-supported highway girder of span L, scaled from the 30 m
+ * testbed (2.54 Hz) with the empirical f1 ∝ L^-0.9 trend of measured highway bridges (deeper sections on
+ * longer spans keep f1 from falling as fast as the uniform-beam L^-2). Clamped to 4–150 m.
+ */
+export function f1ForSpan(spanM: number): number {
+  const L = Math.min(150, Math.max(4, spanM));
+  return F1_REF_HZ * (REF_SPAN_M / L) ** 0.9;
+}
 
 // ---------------------------------------------------------------- dense linear algebra
 type Mat = Float64Array[];
@@ -131,7 +142,7 @@ function assemble(factors: number[]) {
 }
 
 export interface ModalResult {
-  /** frequencies in Hz for the 30 m girder at the given temperature */
+  /** frequencies in Hz for the girder (healthy f1 = f1Hz at 20 °C) at the given temperature */
   freqs: number[];
   /** mode shapes: displacement at the N_ELEM+1 nodes, max |v| = 1 */
   shapes: number[][];
@@ -139,7 +150,7 @@ export interface ModalResult {
   curvatures: number[][];
 }
 
-export function solveModes(factors: number[], tempC = 20, nModes = 4): ModalResult {
+export function solveModes(factors: number[], tempC = 20, nModes = 4, f1Hz = F1_REF_HZ): ModalResult {
   const { K, M, free, nd } = assemble(factors);
   const L = cholesky(M);
   const n = K.length;
@@ -167,7 +178,7 @@ export function solveModes(factors: number[], tempC = 20, nModes = 4): ModalResu
     A[i][j] = A[j][i] = s;
   }
   const { values, vectors } = jacobiEigen(A);
-  const scale = (F1_REF_HZ * Math.sqrt(modulusFactor(tempC))) / (Math.PI * Math.PI); // healthy omega1 = pi^2 on the unit beam
+  const scale = (f1Hz * Math.sqrt(modulusFactor(tempC))) / (Math.PI * Math.PI); // healthy omega1 = pi^2 on the unit beam
   const freqs: number[] = [], shapes: number[][] = [], curvatures: number[][] = [];
   const h = 1 / N_ELEM;
   for (let m = 0; m < nModes; m++) {

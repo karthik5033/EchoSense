@@ -62,4 +62,9 @@ const acc = D.toAcceleration({ header: ["time_s", "ch1"], rows });
 assert.ok(Math.abs(acc.fs - 200) < 1e-6);
 const ca = D.analyseChannel(acc, "ch1");
 assert.ok(ca.modesHz.some((f) => Math.abs(f - 5) < 0.1) && ca.modesHz.some((f) => Math.abs(f - 12) < 0.1), `modes ${ca.modesHz}`);
+// twin frequency follows span: 30 m testbed unchanged, longer spans lower
+const L = await import("./labScience.ts");
+assert.ok(Math.abs(L.f1ForSpan(30) - 2.54) < 1e-9 && L.f1ForSpan(60) < L.f1ForSpan(30) && L.f1ForSpan(10) > L.f1ForSpan(30));
+const m60 = L.solveModes(L.elementStiffnessFactors(null), 20, 2, L.f1ForSpan(60));
+assert.ok(Math.abs(m60.freqs[0] - L.f1ForSpan(60)) / L.f1ForSpan(60) < 0.01, "FE f1 matches the span law");
 console.log("datasets.check ok");

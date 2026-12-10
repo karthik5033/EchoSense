@@ -47,7 +47,7 @@ export function TopoAEShell({ children }: { children: React.ReactNode }) {
     <div className="min-h-screen bg-background text-foreground font-sans print:bg-white print:text-black">
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-md focus:bg-blue-800 focus:px-3 focus:py-2 focus:text-xs focus:font-semibold focus:text-white"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-md focus:bg-orange-600 focus:px-3 focus:py-2 focus:text-xs focus:font-semibold focus:text-white"
       >
         Skip to content
       </a>
@@ -55,10 +55,10 @@ export function TopoAEShell({ children }: { children: React.ReactNode }) {
       {/* Unified Top Header */}
       <header className="sticky top-0 z-30 border-b border-slate-200 bg-white print:static">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
-          <Link href="/" className="flex items-center gap-3 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700">
+          <Link href="/" className="flex items-center gap-3 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-600">
             <svg
               viewBox="0 0 48 28"
-              className="h-7 w-11 shrink-0 text-blue-900"
+              className="h-7 w-11 shrink-0 text-slate-900"
               aria-hidden="true"
             >
               <path
@@ -70,7 +70,7 @@ export function TopoAEShell({ children }: { children: React.ReactNode }) {
               />
             </svg>
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-base font-bold tracking-tight text-blue-950 sm:text-lg">
+              <span className="text-base font-bold tracking-tight text-slate-900 sm:text-lg">
                 TopoAE: Bridge Health Monitoring
               </span>
               <span className="rounded border border-slate-300 bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-700">
@@ -81,19 +81,19 @@ export function TopoAEShell({ children }: { children: React.ReactNode }) {
 
           <div className="flex items-center gap-2">
             <div className="hidden flex-wrap items-center gap-1.5 sm:flex">
-              <span className="rounded-full bg-slate-600 px-2.5 py-0.5 text-[11px] font-semibold text-white">
+              <span className="rounded-full border border-slate-300 bg-white px-2.5 py-0.5 text-[11px] font-semibold text-slate-700">
                 SYNTHETIC
               </span>
-              <span className="rounded-full bg-blue-700 px-2.5 py-0.5 text-[11px] font-semibold text-white">
+              <span className="rounded-full border border-slate-300 bg-white px-2.5 py-0.5 text-[11px] font-semibold text-slate-700">
                 REAL_PA_NBI
               </span>
-              <span className="rounded-full bg-amber-600 px-2.5 py-0.5 text-[11px] font-semibold text-white">
+              <span className="rounded-full border border-slate-300 bg-white px-2.5 py-0.5 text-[11px] font-semibold text-slate-700">
                 ASSUMED
               </span>
-              <span className="rounded-full bg-red-700 px-2.5 py-0.5 text-[11px] font-semibold text-white">
+              <span className="rounded-full border border-slate-300 bg-white px-2.5 py-0.5 text-[11px] font-semibold text-slate-700">
                 CALIBRATED
               </span>
-              <span className="rounded-full bg-orange-600 px-2.5 py-0.5 text-[11px] font-semibold text-white">
+              <span className="rounded-full border border-slate-300 bg-white px-2.5 py-0.5 text-[11px] font-semibold text-slate-700">
                 EXTRAPOLATED
               </span>
             </div>
@@ -122,19 +122,19 @@ export function TopoAEShell({ children }: { children: React.ReactNode }) {
 
         {/* Mobile provenance legend */}
         <div className="flex flex-wrap items-center gap-1.5 border-t border-slate-100 px-4 py-2 sm:hidden">
-          <span className="rounded-full bg-slate-600 px-2 py-0.5 text-[10px] font-semibold text-white">
+          <span className="rounded-full border border-slate-300 bg-white px-2 py-0.5 text-[10px] font-semibold text-slate-700">
             SYNTHETIC
           </span>
-          <span className="rounded-full bg-blue-700 px-2 py-0.5 text-[10px] font-semibold text-white">
+          <span className="rounded-full border border-slate-300 bg-white px-2 py-0.5 text-[10px] font-semibold text-slate-700">
             REAL_PA_NBI
           </span>
-          <span className="rounded-full bg-amber-600 px-2 py-0.5 text-[10px] font-semibold text-white">
+          <span className="rounded-full border border-slate-300 bg-white px-2 py-0.5 text-[10px] font-semibold text-slate-700">
             ASSUMED
           </span>
-          <span className="rounded-full bg-red-700 px-2 py-0.5 text-[10px] font-semibold text-white">
+          <span className="rounded-full border border-slate-300 bg-white px-2 py-0.5 text-[10px] font-semibold text-slate-700">
             CALIBRATED
           </span>
-          <span className="rounded-full bg-orange-600 px-2 py-0.5 text-[10px] font-semibold text-white">
+          <span className="rounded-full border border-slate-300 bg-white px-2 py-0.5 text-[10px] font-semibold text-slate-700">
             EXTRAPOLATED
           </span>
         </div>
@@ -156,7 +156,7 @@ export function TopoAEShell({ children }: { children: React.ReactNode }) {
                       aria-current={active ? "page" : undefined}
                       className={`flex items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium ${
                         active
-                          ? "bg-blue-800 text-white"
+                          ? "bg-orange-600 text-white"
                           : "text-slate-700 hover:bg-slate-100"
                       }`}
                     >
@@ -186,7 +186,7 @@ export function TopoAEShell({ children }: { children: React.ReactNode }) {
                       aria-current={active ? "page" : undefined}
                       className={`flex items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium transition-colors ${
                         active
-                          ? "bg-blue-800 text-white"
+                          ? "bg-orange-600 text-white"
                           : "text-slate-700 hover:bg-slate-100"
                       }`}
                     >

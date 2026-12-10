@@ -76,22 +76,22 @@ interface ApiResponse {
 
 function statusBadgeClass(status: string): string {
   if (status === "ok") {
-    return "bg-emerald-50 text-emerald-800 border border-emerald-200";
+    return "bg-slate-50 text-slate-800 border border-slate-200";
   }
   if (status === "skipped") {
     return "bg-slate-100 text-slate-700 border border-slate-300";
   }
-  return "bg-red-50 text-red-700 border border-red-200";
+  return "bg-slate-50 text-orange-700 border border-slate-200";
 }
 
 function classBadgeClass(cls: string): string {
   if (cls === "Good") {
-    return "bg-emerald-50 text-emerald-800 border border-emerald-200";
+    return "bg-slate-50 text-slate-800 border border-slate-200";
   }
   if (cls === "Fair") {
-    return "bg-amber-50 text-amber-800 border border-amber-200";
+    return "bg-slate-50 text-orange-700 border border-slate-200";
   }
-  return "bg-red-50 text-red-700 border border-red-200";
+  return "bg-slate-50 text-orange-700 border border-slate-200";
 }
 
 interface BridgeUploadClientProps {
@@ -224,7 +224,7 @@ export function BridgeUploadClient({
             onDrop={handleDrop}
             className={`rounded-lg border-2 border-dashed p-6 text-center transition-colors ${
               dragActive
-                ? "border-blue-600 bg-blue-50"
+                ? "border-orange-600 bg-orange-50"
                 : "border-slate-300 bg-slate-50"
             }`}
           >
@@ -292,14 +292,14 @@ export function BridgeUploadClient({
       </Card>
 
       {(networkError || response?.status === "error") && (
-        <Card className="border-red-300 bg-red-50">
+        <Card className="border-slate-200 bg-slate-50">
           <CardHeader className="pb-2">
-            <CardTitle className="flex items-center gap-2 text-base text-red-700">
+            <CardTitle className="flex items-center gap-2 text-base text-orange-700">
               <AlertCircle className="h-5 w-5" />
               Upload Processing Error
             </CardTitle>
           </CardHeader>
-          <CardContent className="space-y-2 text-sm text-red-800">
+          <CardContent className="space-y-2 text-sm text-orange-700">
             <p>{networkError || response?.error}</p>
             {response?.steps?.schema_check?.missing_columns &&
               response.steps.schema_check.missing_columns.length > 0 && (
@@ -402,14 +402,14 @@ export function BridgeUploadClient({
                     Condition Predictions ({sortedPredictions.length} bridges)
                   </CardTitle>
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="rounded border border-blue-200 bg-blue-50 px-2.5 py-1 font-mono text-xs font-medium text-blue-800">
+                    <span className="rounded border border-orange-200 bg-orange-50 px-2.5 py-1 font-mono text-xs font-medium text-orange-700">
                       {response.data_label}
                     </span>
                     <span className="rounded border border-slate-300 bg-slate-100 px-2.5 py-1 font-mono text-xs font-medium text-slate-700">
                       {response.input_data_label || "USER_UPLOADED_UNVERIFIED"}
                     </span>
                     {validationStep?.status === "ok" && (
-                      <span className="rounded border border-orange-200 bg-orange-50 px-2.5 py-1 font-mono text-xs font-medium text-orange-800">
+                      <span className="rounded border border-orange-200 bg-orange-50 px-2.5 py-1 font-mono text-xs font-medium text-orange-700">
                         VALIDATION_ONLY
                       </span>
                     )}
@@ -433,7 +433,7 @@ export function BridgeUploadClient({
 
                 {validationStep?.status === "ok" && (
                   <div className="flex flex-wrap items-center gap-4 rounded-md border border-orange-200 bg-orange-50 px-3 py-2 text-xs">
-                    <span className="font-mono font-semibold text-orange-800">
+                    <span className="font-mono font-semibold text-orange-700">
                       {validationStep.label}
                     </span>
                     <span className="font-mono text-slate-900">
