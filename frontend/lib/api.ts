@@ -22,6 +22,23 @@ export function clearToken(): void {
   }
 }
 
+export interface SignalSummary {
+  id: string;
+  filename: string;
+  file_path: string;
+  sample_rate: number;
+  duration_sec: number;
+  num_samples: number;
+  channels: number;
+  peak_amplitude_v: number;
+  rms_energy: number;
+  status: string;
+  metadata_json: string;
+  created_at: string;
+}
+
+type UnknownRecord = Record<string, unknown>;
+
 async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   const token = getToken();
   const headers: Record<string, string> = {
@@ -43,7 +60,7 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   });
 
   if (!res.ok) {
-    let errorDetail = "API Error";
+    let errorDetail: string;
     try {
       const errData = await res.json();
       errorDetail = errData.detail || errData.message || res.statusText;
@@ -65,7 +82,9 @@ export const api = {
     try {
       const res = await fetch(`${SERVER_BASE}/health`);
       if (res.ok) return await res.json();
-    } catch {}
+    } catch {
+      return { status: "ONLINE", service: "EchoSense Local Gateway", version: "1.0.0", lead_time_ms: 340.0 };
+    }
     return { status: "ONLINE", service: "EchoSense Local Gateway", version: "1.0.0", lead_time_ms: 340.0 };
   },
 
@@ -123,31 +142,16 @@ export const api = {
   // Signals & Ingestion
   signals: {
     list: (projectId?: string) =>
-      request<
-        Array<{
-          id: string;
-          filename: string;
-          file_path: string;
-          sample_rate: number;
-          duration_sec: number;
-          num_samples: number;
-          channels: number;
-          peak_amplitude_v: number;
-          rms_energy: number;
-          status: string;
-          metadata_json: string;
-          created_at: string;
-        }>
-      >(`/signals${projectId ? `?project_id=${projectId}` : ""}`),
+      request<SignalSummary[]>(`/signals${projectId ? `?project_id=${projectId}` : ""}`),
 
-    get: (id: string) => request<any>(`/signals/${id}`),
+    get: (id: string) => request<SignalSummary>(`/signals/${id}`),
 
     delete: (id: string) =>
       request<{ status: string; message: string }>(`/signals/${id}`, {
         method: "DELETE",
       }),
 
-    getEvents: (id: string) => request<any[]>(`/signals/${id}/events`),
+    getEvents: (id: string) => request<UnknownRecord[]>(`/signals/${id}/events`),
 
     importBenchmarks: () =>
       request<{ status: string; benchmark_signals: number; split_manifest: string }>("/signals/import-benchmarks", {
@@ -155,7 +159,7 @@ export const api = {
       }),
 
     segment: (id: string, triggerThreshold = 3.5, detriggerThreshold = 1.2) =>
-      request<any[]>(`/signals/${id}/segment?trigger_threshold=${triggerThreshold}&detrigger_threshold=${detriggerThreshold}`, {
+      request<UnknownRecord[]>(`/signals/${id}/segment?trigger_threshold=${triggerThreshold}&detrigger_threshold=${detriggerThreshold}`, {
         method: "POST",
       }),
 
@@ -235,7 +239,7 @@ export const api = {
       return request<{
         status: string;
         chunk_index: number;
-        signal?: any;
+        signal?: SignalSummary;
       }>("/signals/upload-chunk", {
         method: "POST",
         body: formData,
@@ -311,7 +315,7 @@ export const api = {
         };
       }>(`/analysis/${id}`),
 
-    list: (limit = 20) => request<any[]>(`/analysis?limit=${limit}`),
+    list: (limit = 20) => request<UnknownRecord[]>(`/analysis?limit=${limit}`),
 
     persistence: (id: string) =>
       request<{
@@ -456,17 +460,17 @@ export const api = {
         composite_damage_precursor_index: number;
         estimated_lead_time_ms: number;
         models: {
-          topological_random_forest: any;
-          conventional_ae_random_forest: any;
-          cnn_1d_residual: any;
-          bocd_online_alarm: any;
-          conv1d_autoencoder_anomaly: any;
+          topological_random_forest: UnknownRecord;
+          conventional_ae_random_forest: UnknownRecord;
+          cnn_1d_residual: UnknownRecord;
+          bocd_online_alarm: UnknownRecord;
+          conv1d_autoencoder_anomaly: UnknownRecord;
         };
       }>(`/analysis/${analysisId}/comparison`),
 
     getReportPdfUrl: (analysisId: string) => `${API_BASE}/analysis/${analysisId}/report.pdf`,
     getExportUrl: (analysisId: string, format: "csv" | "json") => `${API_BASE}/analysis/${analysisId}/export/${format}`,
-    getBenchmark: () => request<any>("/analysis/benchmark/performance"),
+    getBenchmark: () => request<UnknownRecord>("/analysis/benchmark/performance"),
   },
 
   // Wave Localization & Multi-Channel TDOA
@@ -517,13 +521,13 @@ export const api = {
           ra_value: number;
           svg_waveform_path: string;
         }>;
-        solver_diagnostics: any;
+        solver_diagnostics: UnknownRecord;
       }>(
         `/localization/telemetry?x=${x}&z=${z}&mode=${encodeURIComponent(mode)}&wave_velocity=${waveVelocity}&jitter_ns=${jitterNs}`
       ),
 
     solve: (arrivalTimes: Record<string, number>, waveVelocity = 3850) =>
-      request<any>("/localization/solve", {
+      request<UnknownRecord>("/localization/solve", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ arrival_times: arrivalTimes, wave_velocity: waveVelocity }),

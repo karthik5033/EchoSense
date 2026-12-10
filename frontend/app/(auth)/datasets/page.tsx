@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ResearchShell } from "@/components/layout/ResearchShell";
+import { TopoAEShell } from "@/components/layout/TopoAEShell";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Table,
@@ -10,30 +10,36 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { loadAllResearchData } from "@/lib/researchData";
+import { loadResearchValues } from "@/lib/researchValues";
 
 export const metadata: Metadata = {
   title: "Datasets, Assumptions & Bridge Case Study",
   description:
-    "Synthetic Euler–Bernoulli beam vs Z24 specification, Pennsylvania NBI (2011–2025) fleet provenance, and Bridge 42_000000000014901 assumptions.",
+    "Synthetic Euler–Bernoulli beam vs Z24 specification, Pennsylvania NBI fleet provenance, and case-study bridge assumptions.",
 };
+
+function SrcKey({ k }: { k: string }) {
+  return <span className="ml-1.5 font-mono text-[10px] text-slate-500">[{k}]</span>;
+}
 
 export default function DatasetsPage() {
   const { stage2Pipeline, stage3Fleet, stage4Capacity } = loadAllResearchData();
+  const { design, results } = loadResearchValues();
   const ds = stage2Pipeline.dataset_summary;
   const panel = stage3Fleet.panel_summary;
   const bridge = stage4Capacity.bridge_2025_state_REAL_PA_NBI;
 
   return (
-    <ResearchShell>
-      <div className="mx-auto max-w-6xl space-y-10 px-4 py-10 sm:px-6">
-        <div className="space-y-2 border-b border-border pb-6">
-          <p className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
+    <TopoAEShell>
+      <div className="mx-auto max-w-6xl space-y-8">
+        <div className="space-y-2 border-b border-slate-200 pb-6">
+          <p className="font-mono text-xs uppercase tracking-wider text-slate-500">
             Data Provenance &amp; Explicit Assumptions
           </p>
-          <h1 className="text-3xl font-bold tracking-tight text-foreground">
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
             Datasets, Case Study Bridge &amp; Limitations
           </h1>
-          <p className="max-w-3xl text-sm leading-relaxed text-muted-foreground">
+          <p className="max-w-3xl text-sm leading-relaxed text-slate-600">
             Strict separation between observed field records (<span className="font-mono">REAL_PA_NBI_DATA</span>),
             simulated physics (<span className="font-mono">SYNTHETIC_EULER_BERNOULLI_BEAM</span>), and
             engineering assumptions configured in <span className="font-mono">config/bridge_config.yaml</span>.
@@ -42,101 +48,109 @@ export default function DatasetsPage() {
 
         {/* Vibration Datasets */}
         <section className="grid gap-6 lg:grid-cols-2">
-          <Card>
+          <Card className="border-slate-200 bg-white">
             <CardHeader>
-              <CardTitle className="text-base">Active Stage 1–2 Data: {ds.dataset_name}</CardTitle>
-              <CardDescription>
+              <CardTitle className="text-base text-slate-900">
+                Active Stage 1–2 Data: {ds.dataset_name}
+              </CardTitle>
+              <CardDescription className="text-slate-600">
                 Fallback used because local Z24 files are absent in storage/datasets/z24/
               </CardDescription>
             </CardHeader>
-            <CardContent className="space-y-3 text-sm text-muted-foreground">
+            <CardContent className="space-y-3 text-sm text-slate-700">
               <p>{ds.synthetic_notice}</p>
               <Table>
                 <TableHeader>
-                  <TableRow>
-                    <TableHead>Damage Class</TableHead>
-                    <TableHead className="text-right">Stiffness Loss</TableHead>
-                    <TableHead className="text-right">Records</TableHead>
+                  <TableRow className="border-slate-200">
+                    <TableHead className="text-slate-700">Damage Class</TableHead>
+                    <TableHead className="text-right text-slate-700">Stiffness Loss</TableHead>
+                    <TableHead className="text-right text-slate-700">Records</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  <TableRow>
-                    <TableCell className="py-2 font-mono text-xs">SYNTHETIC_HEALTHY</TableCell>
-                    <TableCell className="py-2 text-right font-mono text-xs">0%</TableCell>
-                    <TableCell className="py-2 text-right font-mono text-xs">
-                      {ds.class_record_counts.SYNTHETIC_HEALTHY}
-                    </TableCell>
-                  </TableRow>
-                  <TableRow>
-                    <TableCell className="py-2 font-mono text-xs">SYNTHETIC_MINOR_10PCT</TableCell>
-                    <TableCell className="py-2 text-right font-mono text-xs">10% localized</TableCell>
-                    <TableCell className="py-2 text-right font-mono text-xs">
-                      {ds.class_record_counts.SYNTHETIC_MINOR_10PCT}
-                    </TableCell>
-                  </TableRow>
-                  <TableRow>
-                    <TableCell className="py-2 font-mono text-xs">SYNTHETIC_MODERATE_25PCT</TableCell>
-                    <TableCell className="py-2 text-right font-mono text-xs">25% localized</TableCell>
-                    <TableCell className="py-2 text-right font-mono text-xs">
-                      {ds.class_record_counts.SYNTHETIC_MODERATE_25PCT}
-                    </TableCell>
-                  </TableRow>
-                  <TableRow>
-                    <TableCell className="py-2 font-mono text-xs">SYNTHETIC_SEVERE_45PCT</TableCell>
-                    <TableCell className="py-2 text-right font-mono text-xs">45% localized</TableCell>
-                    <TableCell className="py-2 text-right font-mono text-xs">
-                      {ds.class_record_counts.SYNTHETIC_SEVERE_45PCT}
-                    </TableCell>
-                  </TableRow>
+                  {design.beam.damageStages.map((stage) => {
+                    const countKey =
+                      stage.stiffnessLossPct === 0
+                        ? "SYNTHETIC_HEALTHY"
+                        : `SYNTHETIC_${stage.name.toUpperCase()}_${stage.stiffnessLossPct}PCT`;
+                    const recCount = ds.class_record_counts[countKey];
+                    return (
+                      <TableRow key={stage.name} className="border-slate-200">
+                        <TableCell className="py-2 font-mono text-xs text-slate-900">
+                          {countKey}
+                        </TableCell>
+                        <TableCell className="py-2 text-right font-mono text-xs">
+                          {stage.stiffnessLossPct}%{stage.stiffnessLossPct > 0 ? " localized" : ""}
+                          <SrcKey k="bridge_config.yaml:damage_stages" />
+                        </TableCell>
+                        <TableCell className="py-2 text-right font-mono text-xs">
+                          {recCount}
+                          <SrcKey k={`dataset_summary.class_record_counts.${countKey}`} />
+                        </TableCell>
+                      </TableRow>
+                    );
+                  })}
                 </TableBody>
               </Table>
-              <p className="text-xs">
-                Sample rate: <span className="font-mono">{ds.sample_rates_hz[0]} Hz</span> | Total records:{" "}
-                <span className="font-mono">{ds.n_records}</span> | Temperature range:{" "}
-                <span className="font-mono">
+              <p className="text-xs text-slate-600">
+                Sample rate: <span className="font-mono text-slate-900">{ds.sample_rates_hz[0]} Hz</span>
+                <SrcKey k="dataset_summary.sample_rates_hz" /> | Total records:{" "}
+                <span className="font-mono text-slate-900">{ds.n_records}</span>
+                <SrcKey k="dataset_summary.n_records" /> | Temperature range:{" "}
+                <span className="font-mono text-slate-900">
                   [{ds.temperature_range_c[0]}, {ds.temperature_range_c[1]}] °C
                 </span>
+                <SrcKey k="dataset_summary.temperature_range_c" />
               </p>
             </CardContent>
           </Card>
 
-          <Card>
+          <Card className="border-slate-200 bg-white">
             <CardHeader>
-              <CardTitle className="text-base">Real Stage 3–4 Data: FHWA Pennsylvania NBI (2011–2025)</CardTitle>
-              <CardDescription>
+              <CardTitle className="text-base text-slate-900">
+                Real Stage 3–4 Data: FHWA Pennsylvania NBI (2011–2025)
+              </CardTitle>
+              <CardDescription className="text-slate-600">
                 Delimited annual files in storage/datasets/nbi/ (PA_2010.txt–PA_2025.txt)
               </CardDescription>
             </CardHeader>
-            <CardContent className="space-y-3 text-sm text-muted-foreground">
-              <div className="flex justify-between border-b border-border py-1.5">
+            <CardContent className="space-y-3 text-sm text-slate-700">
+              <div className="flex flex-wrap justify-between gap-2 border-b border-slate-200 py-1.5">
                 <span>Consistent Panel Years</span>
-                <span className="font-mono text-foreground">
-                  {panel.years_used[0]}–{panel.years_used[1]} (15 years)
+                <span className="font-mono text-slate-900">
+                  {results.stage3.yearsStart}–{results.stage3.yearsEnd} ({results.stage3.nYears} years)
+                  <SrcKey k="panel_summary.years_used" />
                 </span>
               </div>
-              <div className="flex justify-between border-b border-border py-1.5">
+              <div className="flex flex-wrap justify-between gap-2 border-b border-slate-200 py-1.5">
                 <span>ID Scheme Break Detected</span>
-                <span className="font-mono text-foreground">2010 → 2011 (0.3% match; 2010 dropped)</span>
+                <span className="font-mono text-slate-900">
+                  {results.stage3.schemeBreakLabel} ({results.stage3.schemeBreakMatchPct}% match; dropped prior)
+                  <SrcKey k="id_continuity.scheme_breaks[0]" />
+                </span>
               </div>
-              <div className="flex justify-between border-b border-border py-1.5">
+              <div className="flex flex-wrap justify-between gap-2 border-b border-slate-200 py-1.5">
                 <span>Bridge-Year Rows / Unique Bridges</span>
-                <span className="font-mono text-foreground">
-                  {panel.total_rows.toLocaleString()} / {panel.unique_bridges.toLocaleString()}
+                <span className="font-mono text-slate-900">
+                  {panel.total_rows.toLocaleString("en-US")} / {panel.unique_bridges.toLocaleString("en-US")}
+                  <SrcKey k="panel_summary.total_rows / unique_bridges" />
                 </span>
               </div>
-              <div className="flex justify-between border-b border-border py-1.5">
+              <div className="flex flex-wrap justify-between gap-2 border-b border-slate-200 py-1.5">
                 <span>Class Share (Good / Fair / Poor)</span>
-                <span className="font-mono text-foreground">
-                  {panel.class_distribution.Good.toLocaleString()} /{" "}
-                  {panel.class_distribution.Fair.toLocaleString()} /{" "}
-                  {panel.class_distribution.Poor.toLocaleString()}
+                <span className="font-mono text-slate-900">
+                  {panel.class_distribution.Good.toLocaleString("en-US")} /{" "}
+                  {panel.class_distribution.Fair.toLocaleString("en-US")} /{" "}
+                  {panel.class_distribution.Poor.toLocaleString("en-US")}
+                  <SrcKey k="panel_summary.class_distribution" />
                 </span>
               </div>
-              <div className="flex justify-between py-1.5">
-                <span>2019–2025 FHWA Cross-Check</span>
-                <span className="font-mono text-foreground">
-                  {(stage3Fleet.label_crosscheck_2019_2025.agreement_rate * 100).toFixed(4)}% (
-                  {stage3Fleet.label_crosscheck_2019_2025.compared_rows.toLocaleString()} rows)
+              <div className="flex flex-wrap justify-between gap-2 py-1.5">
+                <span>FHWA Label Cross-Check</span>
+                <span className="font-mono text-slate-900">
+                  {results.stage3.crosscheckPct.toFixed(4)}% (
+                  {results.stage3.crosscheckRows.toLocaleString("en-US")} rows)
+                  <SrcKey k="label_crosscheck_2019_2025" />
                 </span>
               </div>
             </CardContent>
@@ -145,107 +159,156 @@ export default function DatasetsPage() {
 
         {/* Bridge Case Study + Assumptions */}
         <section className="grid gap-6 lg:grid-cols-2">
-          <Card>
+          <Card className="border-slate-200 bg-white">
             <CardHeader>
-              <CardTitle className="text-base">
-                Case-Study Bridge {stage4Capacity.bridge_id} (REAL_PA_NBI)
+              <CardTitle className="text-base text-slate-900">
+                Case-Study Bridge {results.stage4.bridgeId} (REAL_PA_NBI)
               </CardTitle>
-              <CardDescription>Observed FHWA NBI 2025 attributes &amp; cluster membership</CardDescription>
+              <CardDescription className="text-slate-600">
+                Observed FHWA NBI attributes &amp; cluster membership
+              </CardDescription>
             </CardHeader>
-            <CardContent className="space-y-2 text-sm text-muted-foreground">
-              <div className="flex justify-between border-b border-border py-1.5">
-                <span>Year Built / Age in 2025</span>
-                <span className="font-mono text-foreground">
+            <CardContent className="space-y-2 text-sm text-slate-700">
+              <div className="flex flex-wrap justify-between gap-2 border-b border-slate-200 py-1.5">
+                <span>Year Built / Age</span>
+                <span className="font-mono text-slate-900">
                   {bridge.year_built} ({bridge.age_in_2025} yr)
+                  <SrcKey k="bridge_2025_state_REAL_PA_NBI.year_built / age_in_2025" />
                 </span>
               </div>
-              <div className="flex justify-between border-b border-border py-1.5">
-                <span>2025 Condition / Lowest Rating</span>
-                <span className="font-mono text-foreground">
+              <div className="flex flex-wrap justify-between gap-2 border-b border-slate-200 py-1.5">
+                <span>Condition / Lowest Rating</span>
+                <span className="font-mono text-slate-900">
                   {bridge.condition_state} (Item lowest = {bridge.lowest_rating})
+                  <SrcKey k="bridge_2025_state_REAL_PA_NBI.condition_state / lowest_rating" />
                 </span>
               </div>
-              <div className="flex justify-between border-b border-border py-1.5">
-                <span>Assigned Fleet Cluster (k = 4)</span>
-                <span className="font-mono text-foreground">Cluster {bridge.assigned_kmeans_cluster_k4}</span>
+              <div className="flex flex-wrap justify-between gap-2 border-b border-slate-200 py-1.5">
+                <span>Assigned Fleet Cluster (k = {results.stage3.kmeansK})</span>
+                <span className="font-mono text-slate-900">
+                  Cluster {bridge.assigned_kmeans_cluster_k4}
+                  <SrcKey k="bridge_2025_state_REAL_PA_NBI.assigned_kmeans_cluster_k4" />
+                </span>
               </div>
-              <div className="flex justify-between border-b border-border py-1.5">
+              <div className="flex flex-wrap justify-between gap-2 border-b border-slate-200 py-1.5">
                 <span>Max Span / Structure Length / Width</span>
-                <span className="font-mono text-foreground">26.2 m / 27.4 m / 32.6 m</span>
+                <span className="font-mono text-slate-900">
+                  {design.targetBridge.spanM} m / {design.targetBridge.structureLenM} m /{" "}
+                  {design.targetBridge.deckWidthM} m
+                  <SrcKey k="bridge_config.yaml:target_bridge" />
+                </span>
               </div>
-              <div className="flex justify-between border-b border-border py-1.5">
-                <span>NBI Items 064 / 066 (2025)</span>
-                <span className="font-mono text-foreground">96.2 t Op / 57.2 t Inv (MS 18 / HS20-44)</span>
+              <div className="flex flex-wrap justify-between gap-2 border-b border-slate-200 py-1.5">
+                <span>NBI Items 064 / 066</span>
+                <span className="font-mono text-slate-900">
+                  {results.stage4.nbiItem064Tons} t Op / {results.stage4.nbiItem066Tons} t Inv (Design{" "}
+                  {results.stage4.designTruckTons} t)
+                  <SrcKey k="nbi_sanity_check_REAL_PA_NBI" />
+                </span>
               </div>
-              <div className="flex justify-between py-1.5">
-                <span>2011→2025 Markov Backtest</span>
-                <span className="font-mono text-foreground">
-                  Predicted {stage4Capacity.markov_deterioration_REAL_PA_NBI.case_study_backtest_2011_to_2025.predicted_most_likely_state} (93.14%) | Actual{" "}
-                  {stage4Capacity.markov_deterioration_REAL_PA_NBI.case_study_backtest_2011_to_2025.actual_2025_state}
+              <div className="flex flex-wrap justify-between gap-2 py-1.5">
+                <span>
+                  {results.stage4.caseStudyBtStartYr}→{results.stage4.caseStudyBtEndYr} Markov Backtest
+                </span>
+                <span className="font-mono text-slate-900">
+                  Predicted {results.stage4.caseStudyBtPredState} (
+                  {results.stage4.caseStudyBtPredProbPct}%) | Actual{" "}
+                  {results.stage4.caseStudyBtActualState}
+                  <SrcKey k="case_study_backtest_2011_to_2025" />
                 </span>
               </div>
             </CardContent>
           </Card>
 
-          <Card>
+          <Card className="border-slate-200 bg-white">
             <CardHeader>
-              <CardTitle className="text-base">
+              <CardTitle className="text-base text-slate-900">
                 Explicit Config Assumptions (config/bridge_config.yaml)
               </CardTitle>
-              <CardDescription>Parameters not recorded in FHWA NBI (ASSUMED)</CardDescription>
+              <CardDescription className="text-slate-600">
+                Parameters not recorded in FHWA NBI (ASSUMED)
+              </CardDescription>
             </CardHeader>
             <CardContent>
               <Table>
                 <TableHeader>
-                  <TableRow>
-                    <TableHead>Parameter</TableHead>
-                    <TableHead className="text-right">Baseline</TableHead>
-                    <TableHead className="text-right">Sensitivity Range</TableHead>
+                  <TableRow className="border-slate-200">
+                    <TableHead className="text-slate-700">Parameter</TableHead>
+                    <TableHead className="text-right text-slate-700">Baseline</TableHead>
+                    <TableHead className="text-right text-slate-700">Sensitivity Range</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  <TableRow>
+                  <TableRow className="border-slate-200">
                     <TableCell className="py-2 font-mono text-xs">girder_spacing_m</TableCell>
-                    <TableCell className="py-2 text-right font-mono text-xs">2.70 m</TableCell>
-                    <TableCell className="py-2 text-right font-mono text-xs">[2.20, 2.70, 3.30]</TableCell>
+                    <TableCell className="py-2 text-right font-mono text-xs">
+                      {design.targetBridge.girderSpacingM.toFixed(2)} m
+                    </TableCell>
+                    <TableCell className="py-2 text-right font-mono text-xs">
+                      [{design.targetBridge.girderSpacingRange.map((v) => v.toFixed(2)).join(", ")}]
+                    </TableCell>
                   </TableRow>
-                  <TableRow>
+                  <TableRow className="border-slate-200">
                     <TableCell className="py-2 font-mono text-xs">steel_fy_mpa</TableCell>
-                    <TableCell className="py-2 text-right font-mono text-xs">250.0 MPa</TableCell>
-                    <TableCell className="py-2 text-right font-mono text-xs">[250, 290, 345]</TableCell>
+                    <TableCell className="py-2 text-right font-mono text-xs">
+                      {design.targetBridge.steelFyMpa.toFixed(1)} MPa
+                    </TableCell>
+                    <TableCell className="py-2 text-right font-mono text-xs">
+                      [{design.targetBridge.steelFyRange.join(", ")}]
+                    </TableCell>
                   </TableRow>
-                  <TableRow>
+                  <TableRow className="border-slate-200">
                     <TableCell className="py-2 font-mono text-xs">plastic_section_modulus_z_m3</TableCell>
-                    <TableCell className="py-2 text-right font-mono text-xs">0.022 m³</TableCell>
-                    <TableCell className="py-2 text-right font-mono text-xs">[0.016, 0.022, 0.030]</TableCell>
+                    <TableCell className="py-2 text-right font-mono text-xs">
+                      {design.targetBridge.plasticZM3.toFixed(3)} m³
+                    </TableCell>
+                    <TableCell className="py-2 text-right font-mono text-xs">
+                      [{design.targetBridge.plasticZRange.map((v) => v.toFixed(3)).join(", ")}]
+                    </TableCell>
                   </TableRow>
-                  <TableRow>
+                  <TableRow className="border-slate-200">
                     <TableCell className="py-2 font-mono text-xs">composite_moment_factor</TableCell>
-                    <TableCell className="py-2 text-right font-mono text-xs">1.25</TableCell>
-                    <TableCell className="py-2 text-right font-mono text-xs">[1.10, 1.25, 1.40]</TableCell>
+                    <TableCell className="py-2 text-right font-mono text-xs">
+                      {design.targetBridge.compositeFactor.toFixed(2)}
+                    </TableCell>
+                    <TableCell className="py-2 text-right font-mono text-xs">
+                      [{design.targetBridge.compositeRange.map((v) => v.toFixed(2)).join(", ")}]
+                    </TableCell>
                   </TableRow>
-                  <TableRow>
+                  <TableRow className="border-slate-200">
                     <TableCell className="py-2 font-mono text-xs">slab_thickness_m</TableCell>
-                    <TableCell className="py-2 text-right font-mono text-xs">0.22 m</TableCell>
-                    <TableCell className="py-2 text-right font-mono text-xs">[0.20, 0.22, 0.25]</TableCell>
+                    <TableCell className="py-2 text-right font-mono text-xs">
+                      {design.targetBridge.slabThicknessM.toFixed(2)} m
+                    </TableCell>
+                    <TableCell className="py-2 text-right font-mono text-xs">
+                      [{design.targetBridge.slabRange.map((v) => v.toFixed(2)).join(", ")}]
+                    </TableCell>
                   </TableRow>
-                  <TableRow>
+                  <TableRow className="border-slate-200">
                     <TableCell className="py-2 font-mono text-xs">condition_capacity_factors</TableCell>
-                    <TableCell className="py-2 text-right font-mono text-xs">Good 1.00 / Fair 0.85</TableCell>
-                    <TableCell className="py-2 text-right font-mono text-xs">Poor 0.65</TableCell>
+                    <TableCell className="py-2 text-right font-mono text-xs">
+                      Good {design.deterioration.conditionFactors.good.toFixed(2)} / Fair{" "}
+                      {design.deterioration.conditionFactors.fair.toFixed(2)}
+                    </TableCell>
+                    <TableCell className="py-2 text-right font-mono text-xs">
+                      Poor {design.deterioration.conditionFactors.poor.toFixed(2)}
+                    </TableCell>
                   </TableRow>
                 </TableBody>
               </Table>
+              <p className="mt-2 font-mono text-[10px] text-slate-500">
+                Source: config/bridge_config.yaml (target_bridge.*, deterioration.condition_capacity_factors)
+              </p>
             </CardContent>
           </Card>
         </section>
 
         {/* Five Limitations */}
-        <Card>
+        <Card className="border-slate-200 bg-white">
           <CardHeader>
-            <CardTitle className="text-base">Complete List of Research Limitations</CardTitle>
+            <CardTitle className="text-base text-slate-900">Complete List of Research Limitations</CardTitle>
           </CardHeader>
-          <CardContent className="space-y-3 text-sm leading-relaxed text-muted-foreground">
+          <CardContent className="space-y-3 text-sm leading-relaxed text-slate-700">
             <p>
               <strong>1. Synthetic vs Real Vibration Data:</strong> Stage 2 runs against the synthetic
               Euler–Bernoulli beam because local Z24 field files are not included; nonlinear joint or
@@ -258,21 +321,35 @@ export default function DatasetsPage() {
             </p>
             <p>
               <strong>3. Simplified Capacity Model (Not a Structural Audit):</strong> Uncalibrated W36 assumptions
-              underestimate PennDOT ratings (064/066); a calibrated section scenario is shown alongside the
-              486-combination sensitivity range, and neither substitutes for AASHTOWare BrR / physical girder plans.
+              underestimate PennDOT ratings (064/066); a calibrated section scenario (
+              <span className="font-mono">{results.stage4.calibratedZM3}</span> m³
+              <SrcKey k="CALIBRATED_SECTION_SCENARIO.calibrated_plastic_z_m3" />) is shown alongside the{" "}
+              <span className="font-mono">{results.stage4.nCombinations}</span>-combination sensitivity range
+              <SrcKey k="sensitivity_n_combinations" />, and neither substitutes for AASHTOWare BrR / physical girder plans.
             </p>
             <p>
-              <strong>4. Extrapolated Deterioration Horizons:</strong> Expected time to Poor (&gt;50 yr, raw 82.6 yr)
-              is extrapolated well beyond the 14-year empirical observation span, and 4-state Markov ties naive
-              persistence (0.8217) in multi-year backtesting due to slow year-to-year condition changes.
+              <strong>4. Extrapolated Deterioration Horizons:</strong> Expected time to Poor (
+              <span className="font-mono">{results.stage4.markovDisplay}</span>, raw{" "}
+              <span className="font-mono">{results.stage4.markovRawYr.toFixed(1)} yr</span>
+              <SrcKey k="markov_deterioration_REAL_PA_NBI.expected_time_to_poor_condition_raw_yr" />)
+              is extrapolated well beyond the <span className="font-mono">{results.stage4.observedSpanYr}</span>-year
+              empirical observation span, and <span className="font-mono">{results.stage4.markovStates}</span>-state
+              Markov ties naive persistence (<span className="font-mono">{results.stage4.backtestAcc.toFixed(4)}</span>
+              <SrcKey k="multi_year_heldout_backtest.markov_model.accuracy" />) in multi-year backtesting due to slow
+              year-to-year condition changes.
             </p>
             <p>
-              <strong>5. Assumed Traffic Growth Multiplier:</strong> The 0% / 2% / 5% scenarios apply an assumed
-              hazard scaling min(3.0, (1+g)^t) rather than an empirical regression on historical ADT.
+              <strong>5. Assumed Traffic Growth Multiplier:</strong> The{" "}
+              <span className="font-mono">
+                {design.deterioration.trafficGrowthPcts.map((p) => `${p}%`).join(" / ")}
+              </span>
+              <SrcKey k="bridge_config.yaml:deterioration.traffic_growth_rates" /> scenarios apply an assumed
+              hazard scaling min({design.deterioration.trafficHazardMaxMultiplier.toFixed(1)}, (1+g)^t) rather than an
+              empirical regression on historical ADT.
             </p>
           </CardContent>
         </Card>
       </div>
-    </ResearchShell>
+    </TopoAEShell>
   );
 }
