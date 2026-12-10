@@ -16,6 +16,7 @@ const NAV_LINKS = [
   { href: "/datasets", label: "Datasets & Bridge" },
   { href: "/docs", label: "Docs & CLI" },
   { href: "/demo", label: "Faculty Demo" },
+  { href: "/lab", label: "Live Lab" },
 ];
 
 export function ResearchShell({ children }: { children: React.ReactNode }) {
