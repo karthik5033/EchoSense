@@ -1,0 +1,60 @@
+{
+  "model_name": "age_only_baseline_v1",
+  "estimator": "LogisticRegression",
+  "hyperparameters": {
+    "max_iter": 500,
+    "class_weight": "balanced",
+    "random_state": 42
+  },
+  "data_label": "REAL_PA_NBI",
+  "years_used": [
+    2011,
+    2025
+  ],
+  "seed": 42,
+  "sklearn_version": "1.10.0",
+  "feature": "bridge_age",
+  "age_formula": "YEAR - YEAR_BUILT_027",
+  "imputer_strategy": "median",
+  "imputer_statistic": 53.0,
+  "scaler_mean": 53.36746762155337,
+  "scaler_scale": 32.031586857409344,
+  "coef_": [
+    [
+      -1.4464445031097481
+    ],
+    [
+      0.3686337604309108
+    ],
+    [
+      1.0778107426788532
+    ]
+  ],
+  "intercept_": [
+    -0.3099247889479543,
+    0.32988173184723785,
+    -0.01995694289928355
+  ],
+  "classes_": [
+    0,
+    1,
+    2
+  ],
+  "class_names": [
+    "Good",
+    "Fair",
+    "Poor"
+  ],
+  "training_row_count": 274797,
+  "training_bridge_count": 21458,
+  "test_row_count": 68714,
+  "test_bridge_count": 5370,
+  "metrics": {
+    "accuracy": 0.5778,
+    "f1_macro": 0.5681,
+    "precision_macro": 0.5672,
+    "recall_macro": 0.6133
+  },
+  "sha256_scope": "canonical_json_excluding_sha256_fields",
+  "sha256": "1ad0c110ea88b0cc6a2c000ac3f5abfbe26f9a4b0b4053850ea88e6f6d872707"
+}
