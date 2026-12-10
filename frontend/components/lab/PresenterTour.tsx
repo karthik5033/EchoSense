@@ -1,9 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
 import { ChevronLeft, ChevronRight, Presentation, X } from "lucide-react";
 
 const STOPS = [
+  { id: "dataset", title: "0 · Your data", points: ["Pick any of the 10 real datasets (8 US state inventories, KW51, the flood bridge) or upload a CSV.", "Pick a bridge: the twin, fleet and life steps all switch to it."] },
   { id: "data", title: "1 · The data", points: ["Two worlds: a labelled synthetic beam testbed for vibration, and 343k real NBI rows for the fleet.", "They never mix. Every number on the page says which world it comes from."] },
   { id: "twin", title: "2 · Physics twin", points: ["Drag the damage location, then switch between modes 1–4: the curvature kinks exactly at the damage.", "Click the truck: an HS20 crossing, with the influence line updating live.", "In the inverse-problem card, frequencies alone give two mirror answers. Mode shapes are needed."] },
   { id: "topology", title: "3 · Topology", points: ["The vibration becomes a 3D loop through Takens embedding.", "Slide ε: balls merge (H0) and enclose loops (H1). That is persistent homology, computed live.", "Press 'New traffic sample' a few times: the features move between healthy samples too, which is why TopoAE scores 0.535."] },
@@ -15,12 +17,16 @@ const STOPS = [
 ];
 
 export function PresenterTour() {
+  const router = useRouter();
+  const pathname = usePathname();
   const [i, setI] = useState<number | null>(null);
+  // each stop is its own /lab/<step> route; start the tour from the step being viewed
   const go = useCallback((n: number) => {
     const k = Math.max(0, Math.min(STOPS.length - 1, n));
     setI(k);
-    document.getElementById(STOPS[k].id)?.scrollIntoView({ behavior: "smooth", block: "start" });
-  }, []);
+    router.push(`/lab/${STOPS[k].id}`);
+  }, [router]);
+  const current = Math.max(0, STOPS.findIndex((s) => pathname === `/lab/${s.id}`));
 
   useEffect(() => {
     if (i === null) return;
@@ -37,7 +43,7 @@ export function PresenterTour() {
 
   if (i === null) {
     return (
-      <button type="button" onClick={() => go(0)}
+      <button type="button" onClick={() => go(current)}
         className="fixed bottom-5 right-5 z-40 flex items-center gap-2 rounded-full bg-[#ea580c] px-4 py-2.5 text-sm font-medium text-white shadow-lg shadow-black/30 transition-transform hover:scale-105 hover:bg-[#c2410c]">
         <Presentation className="h-4 w-4" /> Present
       </button>
