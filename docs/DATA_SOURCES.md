@@ -24,3 +24,7 @@
 ## Known limitations
 - Download date and per-year URLs (other than 2012) are not recorded.
 - 1 malformed line in PA_2024.txt is skipped.
+
+## Real-world datasets for the web lab (`data/real_world/`)
+
+Ten public datasets, rebuilt by `scripts/datasets/build_real_world.py`: eight FHWA NBI state samples (PA, NY, CA, TX, OH, FL, WA, IL; 1,200 bridges each, 2023 and 2024 records), the KW51 railway bridge tracked modes (Zenodo 3745914, CC BY-NC-SA 4.0), and the FLOOD-SHAB cable-stayed bridge flood record (Zenodo 20443860, CC BY 4.0). The Indian Ponneri Bridge accelerometer data (Mendeley hh52mhtndg, CC BY 4.0) needs a manual download first; see `data/real_world/README.md`. `frontend/lib/datasets.ts` computes every lab result from whichever of these files, or an uploaded CSV, is selected.
