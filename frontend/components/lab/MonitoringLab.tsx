@@ -24,7 +24,7 @@ const monthOf = (d: number) => MONTHS[Math.min(11, Math.floor((d / 365) * 12))];
 export function MonitoringLab() {
   const [onset, setOnset] = useState(220);
   const [damaged, setDamaged] = useState(true);
-  const [severity, setSeverity] = useState(0.35);
+  const [severity, setSeverity] = useState(0.15);
   const [location, setLocation] = useState(0.5);
   const [progressive, setProgressive] = useState(false);
   const [trainDays, setTrainDays] = useState(120);
@@ -84,6 +84,7 @@ export function MonitoringLab() {
             <Chip active={!progressive} onClick={() => setProgressive(false)}>Sudden (impact)</Chip>
             <Chip active={progressive} onClick={() => setProgressive(true)}>Progressive (60 d)</Chip>
           </div>
+          {progressive && <p className="rounded-md bg-[#f59e0b]/10 px-2 py-1.5 text-[11px] text-[#b45309] dark:text-[#fbbf24]">BOCD is built for abrupt changes. A slow 60-day ramp often slips under it, which is an honest limitation; trend tests such as CUSUM suit drift better.</p>}
           <Slider label="Damage onset" value={onset} min={trainDays + 10} max={340} step={1} fmt={(v) => `day ${v} · ${monthOf(v)}`} onChange={setOnset} />
           <Slider label="Zone stiffness loss" value={severity} min={0.1} max={0.8} step={0.05} fmt={(v) => `${Math.round(v * 100)}%`} onChange={setSeverity} />
           <Slider label="Zone location" value={location} min={0.1} max={0.9} step={0.05} fmt={(v) => `${(v * 30).toFixed(1)} m`} onChange={setLocation} />

@@ -688,3 +688,24 @@ function biquad(x: number[], type: "low" | "high", fc: number, fs = SAMPLE_RATE,
 export function bandpass(x: number[], lo: number, hi: number): number[] {
   return biquad(biquad(x, "low", hi), "high", lo);
 }
+
+// ---------------------------------------------------------------- 8. inverse problem from frequencies
+/**
+ * Frequency-only damage localisation in the spirit of Cawley & Adams (1979). With the bending moment held fixed,
+ * a zone loss s raises zone curvature by 1/(1-s), so lambda_d = lambda_h / (1 + U_m q), q = s/(1-s), where U_m is
+ * the share of mode m's strain energy in the zone. Hence y_m = d_m/(1-d_m) = U_m q with d_m = 1 - (f_d/f_h)^2:
+ * linear in q. For every candidate zone centre fit q by least squares and keep the normalised residual.
+ */
+export function frequencyLocalisation(healthy: ModalResult, measured: number[], zoneElems = 3) {
+  const U = healthy.curvatures.map((k) => { const tot = k.reduce((s, v) => s + v * v, 0) || 1; return k.map((v) => (v * v) / tot); });
+  const y = measured.map((f, m) => { const d = 1 - (f / healthy.freqs[m]) ** 2; return d / (1 - d); });
+  const yy = y.reduce((s, v) => s + v * v, 0) || 1e-12;
+  const half = Math.floor(zoneElems / 2);
+  return Array.from({ length: N_ELEM }, (_, e) => {
+    const u = U.map((um) => { let s = 0; for (let j = Math.max(0, e - half); j <= Math.min(N_ELEM - 1, e + half); j++) s += um[j]; return s; });
+    const uu = u.reduce((s, v) => s + v * v, 0) || 1e-12;
+    const q = Math.max(0, y.reduce((s, v, m) => s + v * u[m], 0) / uu);
+    const cost = y.reduce((s, v, m) => s + (v - q * u[m]) ** 2, 0) / yy;
+    return { x: (e + 0.5) / N_ELEM, cost, severity: q / (1 + q) };
+  });
+}

@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { Pause, Play, Truck } from "lucide-react";
 import { CartesianGrid, Legend, Line, LineChart, ReferenceArea, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { curvatureDamageIndex, elementStiffnessFactors, N_ELEM, solveModes, staticDeflection } from "@/lib/labScience";
+import { curvatureDamageIndex, elementStiffnessFactors, frequencyLocalisation, N_ELEM, solveModes, staticDeflection } from "@/lib/labScience";
 import { cn } from "@/lib/utils";
 import { heat, makeLabel, useThreeScene } from "./useThreeScene";
 
@@ -44,12 +44,25 @@ export function BridgeTwin3D() {
   const [amp, setAmp] = useState(1);
   const [playing, setPlaying] = useState(true);
   const [truckX, setTruckX] = useState(0);
+  const [noise, setNoise] = useState(0.05);
+  const [noiseSeed, setNoiseSeed] = useState(1);
 
   const factors = useMemo(() => elementStiffnessFactors({ location, severity, width: 0.1 }), [location, severity]);
   const healthy = useMemo(() => solveModes(elementStiffnessFactors(null), temp), [temp]);
   const damaged = useMemo(() => solveModes(factors, temp), [factors, temp]);
   const dIndex = useMemo(() => (severity > 0 ? curvatureDamageIndex(healthy, damaged) : healthy.curvatures[0].map(() => 0)), [healthy, damaged, severity]);
   const located = (dIndex.indexOf(Math.max(...dIndex)) + 0.5) / N_ELEM;
+
+  // inverse problem: "measure" the four damaged frequencies with relative noise, then localise from frequencies only
+  const inverse = useMemo(() => {
+    let st = noiseSeed * 7919;
+    const rnd = () => { st = (st * 16807) % 2147483647; return st / 2147483647; };
+    const g = () => Math.sqrt(-2 * Math.log(rnd() || 1e-12)) * Math.cos(2 * Math.PI * rnd());
+    const measured = damaged.freqs.map((f) => f * (1 + (noise / 100) * g()));
+    const rows = frequencyLocalisation(healthy, measured);
+    const best = rows.reduce((a, b) => (b.cost < a.cost ? b : a));
+    return { rows: rows.map((r) => ({ x: +(r.x * SPAN).toFixed(2), fit: +(1 / (1 + 200 * r.cost)).toFixed(4), sev: r.severity })), best };
+  }, [healthy, damaged, noise, noiseSeed]);
 
   // influence line of midspan deflection for the truck crossing (healthy vs damaged)
   const influence = useMemo(() => {
@@ -302,6 +315,39 @@ export function BridgeTwin3D() {
           <p className="text-xs text-muted-foreground">
             Peak deflection rises {(((Math.max(...influence.map((r) => r.damaged)) / Math.max(...influence.map((r) => r.healthy))) - 1) * 100).toFixed(1)}%, normalised to PL³/48EI.
           </p>
+        </div>
+      </div>
+      <div className="grid gap-4 lg:grid-cols-[1fr_340px]">
+        <div className="rounded-xl border border-border bg-card p-4">
+          <Label>Inverse problem · locate the damage from the 4 frequencies only (Cawley–Adams, flexibility form)</Label>
+          <ResponsiveContainer width="100%" height={220}>
+            <LineChart data={inverse.rows} margin={{ top: 10, right: 8, left: -18, bottom: 0 }}>
+              <CartesianGrid strokeDasharray="3 3" stroke="#64748b33" />
+              <XAxis dataKey="x" type="number" domain={[0, SPAN]} tick={{ fontSize: 11 }} unit=" m" />
+              <YAxis tick={{ fontSize: 11 }} domain={[0, 1]} />
+              <Tooltip formatter={(v: number, n: string) => (n === "fit" ? v.toFixed(3) : v)} labelFormatter={(v) => `zone centre ${v} m`} />
+              {severity > 0 && <ReferenceArea x1={zoneA} x2={zoneB} fill="#ef4444" fillOpacity={0.12} />}
+              {severity > 0 && <ReferenceArea x1={SPAN - zoneB} x2={SPAN - zoneA} fill="#64748b" fillOpacity={0.12} />}
+              <ReferenceLine x={inverse.best.x * SPAN} stroke={ACCENT} strokeDasharray="4 3" />
+              <Line dataKey="fit" name="fit" stroke={ACCENT} dot={false} strokeWidth={2} isAnimationActive={false} />
+            </LineChart>
+          </ResponsiveContainer>
+          <p className="text-xs text-muted-foreground">
+            Fit quality 1/(1 + 200·residual) for a damage zone centred at each position. The red band is the true zone and the grey band is its
+            mirror image. A simply-supported beam is symmetric, so frequencies alone cannot tell x from L − x. The curvature index
+            above breaks the tie, which is why the project measures mode shapes and not just frequencies.
+          </p>
+        </div>
+        <div className="space-y-3 rounded-xl border border-border bg-card p-4">
+          <Label>Measurement noise on each frequency</Label>
+          <Slider label="Relative noise σ" value={noise} min={0} max={0.5} step={0.01} fmt={(v) => `${v.toFixed(2)}%`} onChange={setNoise} />
+          <button type="button" onClick={() => setNoiseSeed((v) => v + 1)} className="w-full rounded-md border border-border py-2 text-xs hover:bg-muted">Re-measure (new noise draw)</button>
+          <div className="grid grid-cols-2 gap-2">
+            <Stat label="Best zone centre" value={severity > 0 ? `${(inverse.best.x * SPAN).toFixed(1)} m` : "–"} sub={severity > 0 ? `true ${(location * SPAN).toFixed(1)} m or mirror ${((1 - location) * SPAN).toFixed(1)} m` : undefined} />
+            <Stat label="Estimated loss" value={severity > 0 ? `${Math.round(inverse.best.severity * 100)}%` : "–"} sub={severity > 0 ? `true ${Math.round(severity * 100)}%` : undefined}
+              tone={severity > 0 ? (Math.abs(inverse.best.severity - severity) < 0.1 ? "good" : "warn") : undefined} />
+          </div>
+          <p className="text-[11px] text-muted-foreground">Try 0.2% noise, about what a 60 s field record gives: the location blurs quickly. Mild damage is hard to localise from frequencies alone.</p>
         </div>
       </div>
     </section>

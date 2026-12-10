@@ -59,3 +59,13 @@ console.log("monitor ms", Date.now() - t0, "temp r2", m.tempModel.r2.toFixed(3),
 console.log("f1 healthy summer vs damaged", m.days[200].f1.toFixed(3), m.days[230].f1.toFixed(3), "zcomp", m.days[200].zComp.toFixed(2), m.days[230].zComp.toFixed(2));
 assert.ok(m.alarms.comp.delay !== null && m.alarms.comp.delay < 15, "compensated detects");
 console.log("labScience self-check passed");
+{
+  // frequency-only inverse: minimum at the true zone or its mirror (symmetric beam)
+  const h = S.solveModes(S.elementStiffnessFactors(null), 20);
+  const d = S.solveModes(S.elementStiffnessFactors({ location: 0.3, severity: 0.3, width: 0.1 }), 20);
+  const rows = S.frequencyLocalisation(h, d.freqs);
+  const best = rows.reduce((a, b) => (b.cost < a.cost ? b : a));
+  assert.ok(Math.min(Math.abs(best.x - 0.3), Math.abs(best.x - 0.7)) <= 0.05, `inverse best x ${best.x}`);
+  assert.ok(best.severity > 0.15 && best.severity < 0.45, `inverse severity ${best.severity}`);
+  console.log("inverse problem ok: x", best.x.toFixed(3), "s", best.severity.toFixed(3));
+}

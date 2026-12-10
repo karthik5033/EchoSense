@@ -6,6 +6,7 @@ import type { Fleet3DData } from "@/components/lab/Fleet3D";
 import type { DeteriorationLabData } from "@/components/lab/DeteriorationLab";
 import type { ModelEvidenceData } from "@/components/lab/ModelEvidence";
 import { LabNav } from "@/components/lab/LabNav";
+import { PresenterTour } from "@/components/lab/PresenterTour";
 import { loadAllResearchData } from "@/lib/researchData";
 
 export const metadata: Metadata = { title: "Live Research Lab | TopoAE" };
@@ -200,6 +201,7 @@ export default function LabPage() {
           </p>
         </footer>
       </div>
+      <PresenterTour />
     </ResearchShell>
   );
 }
