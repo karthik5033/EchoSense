@@ -1,6 +1,9 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
+import { DatasetExplorer } from "@/components/datasets/DatasetExplorer";
+import { DEMO_STEPS } from "@/app/demo/steps";
 import { ChevronLeft, ChevronRight, RefreshCw } from "lucide-react";
 import { Bar, BarChart, CartesianGrid, Cell, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { analyseBeam, naturalFrequencies, SAMPLE_RATE } from "@/lib/beamDemo";
@@ -27,7 +30,6 @@ export interface FacultyDemoData {
   };
 }
 
-const SLIDES = ["The question", "Live beam lab", "Vibration results", "Fleet model", "Case-study bridge", "Takeaways"];
 const DAMAGE_LEVELS = [
   { v: 0, label: "Healthy" },
   { v: 0.1, label: "Minor 10%" },
@@ -37,58 +39,43 @@ const DAMAGE_LEVELS = [
 const ACCENT = "#ea580c";
 const MUTED = "#64748b";
 
-export function FacultyDemo({ data }: { data: FacultyDemoData }) {
-  const [slide, setSlide] = useState(0);
-  const go = (d: number) => setSlide((s) => Math.min(SLIDES.length - 1, Math.max(0, s + d)));
+/** One demo step per /demo/<step> route; ← → keys and the buttons move between routes. */
+export function FacultyDemo({ data, step }: { data: FacultyDemoData; step: number }) {
+  const router = useRouter();
+  const go = useCallback((d: number) => {
+    const k = Math.min(DEMO_STEPS.length - 1, Math.max(0, step + d));
+    if (k !== step) router.push(`/demo/${DEMO_STEPS[k].id}`);
+  }, [router, step]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if ((e.target as HTMLElement)?.tagName === "INPUT") return;
+      const tag = (e.target as HTMLElement)?.tagName;
+      if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA") return;
       if (e.key === "ArrowRight" || e.key === "PageDown") go(1);
       if (e.key === "ArrowLeft" || e.key === "PageUp") go(-1);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  }, [go]);
 
   return (
-    <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-8 sm:px-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
-          Faculty demo · {slide + 1}/{SLIDES.length} · use ← → keys
-        </p>
-        <nav aria-label="Demo slides" className="flex flex-wrap gap-1">
-          {SLIDES.map((s, i) => (
-            <button
-              key={s}
-              onClick={() => setSlide(i)}
-              aria-current={i === slide ? "step" : undefined}
-              className={cn(
-                "rounded-md px-2.5 py-1 text-xs transition-colors",
-                i === slide ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-muted",
-              )}
-            >
-              {i + 1}. {s}
-            </button>
-          ))}
-        </nav>
-      </div>
-
+    <div className="flex flex-col gap-6">
       <section className="min-h-[560px] rounded-xl border border-border bg-card p-6 sm:p-8" aria-live="polite">
-        {slide === 0 && <IntroSlide data={data} />}
-        {slide === 1 && <BeamLab />}
-        {slide === 2 && <VibrationSlide data={data} />}
-        {slide === 3 && <FleetSlide data={data} />}
-        {slide === 4 && <BridgeSlide data={data} />}
-        {slide === 5 && <TakeawaySlide />}
+        {step === 0 && <IntroSlide data={data} />}
+        {step === 1 && <BeamLab />}
+        {step === 2 && <VibrationSlide data={data} />}
+        {step === 3 && <FleetSlide data={data} />}
+        {step === 4 && <BridgeSlide data={data} />}
+        {step === 5 && <TakeawaySlide />}
+        {step === 6 && <DatasetExplorer />}
       </section>
 
       <div className="flex justify-between">
-        <NavButton onClick={() => go(-1)} disabled={slide === 0}>
-          <ChevronLeft className="h-4 w-4" /> Previous
+        <NavButton onClick={() => go(-1)} disabled={step === 0}>
+          <ChevronLeft className="h-4 w-4" /> {step > 0 ? DEMO_STEPS[step - 1].t : "Previous"}
         </NavButton>
-        <NavButton onClick={() => go(1)} disabled={slide === SLIDES.length - 1}>
-          Next <ChevronRight className="h-4 w-4" />
+        <NavButton onClick={() => go(1)} disabled={step === DEMO_STEPS.length - 1}>
+          {step < DEMO_STEPS.length - 1 ? DEMO_STEPS[step + 1].t : "Next"} <ChevronRight className="h-4 w-4" />
         </NavButton>
       </div>
     </div>
@@ -134,7 +121,7 @@ function IntroSlide({ data }: { data: FacultyDemoData }) {
       </Heading>
       <div className="grid gap-4 sm:grid-cols-3">
         <Stat label="1 · Vibration benchmark" value="4 damage states" note="Simulated Euler-Bernoulli beam, −5 to 35 °C" />
-        <Stat label="2 · Fleet condition model" value={data.fleetSize.bridges.toLocaleString()} note="Pennsylvania NBI bridges, 2011–2025" />
+        <Stat label="2 · Fleet condition model" value={data.fleetSize.bridges.toLocaleString("en-US")} note="Pennsylvania NBI bridges, 2011–2025" />
         <Stat label="3 · Case-study bridge" value={`${data.bridge.built} · ${data.bridge.span} m`} note="Load rating + Markov deterioration" />
       </div>
       <p className="text-sm text-muted-foreground">Press → to open the live beam lab.</p>
@@ -315,8 +302,8 @@ function FleetSlide({ data }: { data: FacultyDemoData }) {
   return (
     <div>
       <Heading kicker="Real Pennsylvania NBI · grouped by bridge" title="Gradient boosting beats structure age">
-        Condition rating (Good / Fair / Poor) predicted from {data.fleetSize.rows.toLocaleString()} inspection rows on{" "}
-        {data.fleetSize.bridges.toLocaleString()} bridges, with every rating column excluded to stop target leakage.
+        Condition rating (Good / Fair / Poor) predicted from {data.fleetSize.rows.toLocaleString("en-US")} inspection rows on{" "}
+        {data.fleetSize.bridges.toLocaleString("en-US")} bridges, with every rating column excluded to stop target leakage.
       </Heading>
       <div className="grid gap-6 lg:grid-cols-[3fr_2fr]">
         <F1Bars rows={data.fleet} highlight="HistGB" />

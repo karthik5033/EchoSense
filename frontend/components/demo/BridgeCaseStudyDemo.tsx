@@ -199,7 +199,7 @@ export function BridgeCaseStudyDemo({
                       <TableCell className="py-2 text-xs text-muted-foreground">Fleet Cohort (k=4 K-Means)</TableCell>
                       <TableCell className="py-2 text-right font-mono text-xs font-medium">
                         Cluster {bridge2025.assigned_kmeans_cluster_k4} (
-                        {cluster1 ? `${cluster1.n_bridges.toLocaleString()} bridges` : "PA NBI"})
+                        {cluster1 ? `${cluster1.n_bridges.toLocaleString("en-US")} bridges` : "PA NBI"})
                       </TableCell>
                     </TableRow>
                     <TableRow>
@@ -388,8 +388,8 @@ export function BridgeCaseStudyDemo({
                       PA NBI Condition Classification (`REAL PA NBI`)
                     </CardTitle>
                     <CardDescription>
-                      {stage3Fleet.panel_summary.total_rows.toLocaleString()} rows across{" "}
-                      {stage3Fleet.panel_summary.unique_bridges.toLocaleString()} bridges (zero
+                      {stage3Fleet.panel_summary.total_rows.toLocaleString("en-US")} rows across{" "}
+                      {stage3Fleet.panel_summary.unique_bridges.toLocaleString("en-US")} bridges (zero
                       rating-leakage)
                     </CardDescription>
                   </CardHeader>
@@ -413,7 +413,7 @@ export function BridgeCaseStudyDemo({
                         <TableRow>
                           <TableCell className="py-2 text-xs">Cluster Bridges</TableCell>
                           <TableCell className="py-2 text-right font-mono text-xs font-medium text-foreground">
-                            {cluster1?.n_bridges.toLocaleString() ?? "—"}
+                            {cluster1?.n_bridges.toLocaleString("en-US") ?? "—"}
                           </TableCell>
                         </TableRow>
                         <TableRow>
