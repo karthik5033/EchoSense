@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ResearchShell } from "@/components/layout/ResearchShell";
+import { TopoAEShell } from "@/components/layout/TopoAEShell";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Table,
@@ -10,6 +10,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { loadAllResearchData } from "@/lib/researchData";
+import { loadResearchValues } from "@/lib/researchValues";
 
 export const metadata: Metadata = {
   title: "Methodology",
@@ -17,71 +18,107 @@ export const metadata: Metadata = {
     "Mathematical formulation and staged pipeline design across Stage 1–4 of the TopoAE bridge health framework.",
 };
 
+function SrcKey({ k }: { k: string }) {
+  return <span className="ml-1 font-mono text-[10px] text-slate-500">[{k}]</span>;
+}
+
 export default function MethodologyPage() {
-  const { stage2Pipeline, stage4Capacity } = loadAllResearchData();
+  const { stage2Pipeline, stage2Diagnostic, stage4Capacity } = loadAllResearchData();
+  const { design, results } = loadResearchValues();
   const bands = stage2Pipeline.takens_parameters.per_band;
   const markov = stage4Capacity.markov_deterioration_REAL_PA_NBI;
+  const bandFeatureDim = stage2Diagnostic.topoae_ablations_cv.Band_1_mode1?.n_features ?? 128;
 
   return (
-    <ResearchShell>
-      <div className="mx-auto max-w-6xl space-y-10 px-4 py-10 sm:px-6">
-        <div className="space-y-2 border-b border-border pb-6">
-          <p className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
+    <TopoAEShell>
+      <div className="mx-auto max-w-6xl space-y-8">
+        <div className="space-y-2 border-b border-slate-200 pb-6">
+          <p className="font-mono text-xs uppercase tracking-wider text-slate-500">
             Pipeline Design &amp; Equations
           </p>
-          <h1 className="text-3xl font-bold tracking-tight text-foreground">
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
             Staged Research Methodology
           </h1>
-          <p className="max-w-3xl text-sm leading-relaxed text-muted-foreground">
+          <p className="max-w-3xl text-sm leading-relaxed text-slate-600">
             Every algorithmic step, split constraint, baseline model, and structural assumption
-            implemented across <span className="font-mono text-foreground">backend/app/</span>.
+            implemented across <span className="font-mono text-slate-900">backend/app/</span>.
           </p>
         </div>
 
         {/* Stage 1 */}
         <section className="space-y-4">
-          <h2 className="text-xl font-semibold text-foreground">
+          <h2 className="text-xl font-semibold text-slate-900">
             Stage 1 — Pluggable Vibration Data Layer (backend/app/data/)
           </h2>
           <div className="grid gap-6 md:grid-cols-2">
-            <Card>
+            <Card className="border-slate-200 bg-white">
               <CardHeader>
-                <CardTitle className="text-base">Z24 Field Benchmark Loader (z24_loader.py)</CardTitle>
-                <CardDescription>Real bridge field recordings when supplied locally</CardDescription>
+                <CardTitle className="text-base text-slate-900">
+                  Z24 Field Benchmark Loader (z24_loader.py)
+                </CardTitle>
+                <CardDescription className="text-slate-600">
+                  Real bridge field recordings when supplied locally
+                </CardDescription>
               </CardHeader>
-              <CardContent className="text-sm leading-relaxed text-muted-foreground space-y-2">
+              <CardContent className="space-y-2 text-sm leading-relaxed text-slate-700">
                 <p>
-                  Reads local <span className="font-mono text-foreground">.mat</span>,{" "}
-                  <span className="font-mono text-foreground">.csv</span>,{" "}
-                  <span className="font-mono text-foreground">.txt</span>,{" "}
-                  <span className="font-mono text-foreground">.npy</span>, or{" "}
-                  <span className="font-mono text-foreground">.npz</span> files under{" "}
-                  <span className="font-mono text-foreground">storage/datasets/z24/</span>.
+                  Reads local <span className="font-mono text-slate-900">.mat</span>,{" "}
+                  <span className="font-mono text-slate-900">.csv</span>,{" "}
+                  <span className="font-mono text-slate-900">.txt</span>,{" "}
+                  <span className="font-mono text-slate-900">.npy</span>, or{" "}
+                  <span className="font-mono text-slate-900">.npz</span> files under{" "}
+                  <span className="font-mono text-slate-900">storage/datasets/z24/</span>.
                 </p>
                 <p>
                   Never constructs external URLs or fabricates waveforms when Z24 is missing; under{" "}
-                  <span className="font-mono text-foreground">--source auto</span> it logs a clear
+                  <span className="font-mono text-slate-900">--source auto</span> it logs a clear
                   fallback notice and switches to the Euler–Bernoulli simulator.
                 </p>
               </CardContent>
             </Card>
 
-            <Card>
+            <Card className="border-slate-200 bg-white">
               <CardHeader>
-                <CardTitle className="text-base">SYNTHETIC Euler–Bernoulli Beam (beam_simulator.py)</CardTitle>
-                <CardDescription>Orthogonal damage × temperature physical reference girder</CardDescription>
+                <CardTitle className="text-base text-slate-900">
+                  SYNTHETIC Euler–Bernoulli Beam (beam_simulator.py)
+                </CardTitle>
+                <CardDescription className="text-slate-600">
+                  Orthogonal damage × temperature physical reference girder
+                </CardDescription>
               </CardHeader>
-              <CardContent className="text-sm leading-relaxed text-muted-foreground space-y-2">
+              <CardContent className="space-y-2 text-sm leading-relaxed text-slate-700">
                 <p>
-                  Simulates a 30 m simply-supported concrete girder (0.50 m × 1.40 m, E = 32 GPa,
-                  density 2,450 kg/m³, 2% modal damping, 4 modes 2.54–40.66 Hz) sampled at{" "}
-                  <strong>200.0 Hz</strong> (Nyquist 100.0 Hz).
+                  Simulates a <span className="font-mono text-slate-900">{design.beam.spanM} m</span>{" "}
+                  simply-supported concrete girder (
+                  <span className="font-mono text-slate-900">
+                    {design.beam.widthM.toFixed(2)} m × {design.beam.depthM.toFixed(2)} m
+                  </span>
+                  , E = <span className="font-mono text-slate-900">{design.beam.youngsModulusGpa} GPa</span>,
+                  density{" "}
+                  <span className="font-mono text-slate-900">
+                    {design.beam.densityKgM3.toLocaleString("en-US")} kg/m³
+                  </span>
+                  , <span className="font-mono text-slate-900">{design.beam.dampingPct}%</span> modal damping,{" "}
+                  <span className="font-mono text-slate-900">{design.beam.nModes}</span> modes) sampled at{" "}
+                  <strong>{design.beam.sampleRateHz.toFixed(1)} Hz</strong> (Nyquist{" "}
+                  {design.beam.nyquistHz.toFixed(1)} Hz)
+                  <SrcKey k="bridge_config.yaml:data.synthetic_beam.beam" />.
                 </p>
                 <p>
-                  Four localized stiffness-reduction stages (0%, 10%, 25%, 45% centered at{" "}
-                  <span className="font-mono">0.40L</span>) are crossed orthogonally across{" "}
-                  <span className="font-mono">[-5, 35] °C</span> (including sub-freezing stiffening) so
-                  Damage–Temperature correlation is <span className="font-mono">r = 0.0</span>.
+                  Localized stiffness-reduction stages (
+                  <span className="font-mono text-slate-900">
+                    {design.beam.damageStages.map((s) => `${s.stiffnessLossPct}%`).join(", ")}
+                  </span>{" "}
+                  centered at{" "}
+                  <span className="font-mono text-slate-900">
+                    {design.beam.damageCenterRatio.toFixed(2)}L
+                  </span>
+                  ) are crossed orthogonally across{" "}
+                  <span className="font-mono text-slate-900">
+                    [{design.beam.tempMinC}, {design.beam.tempMaxC}] °C
+                  </span>{" "}
+                  (including sub-freezing stiffening)
+                  <SrcKey k="bridge_config.yaml:damage_stages / temperature_variation" />.
                 </p>
               </CardContent>
             </Card>
@@ -90,55 +127,87 @@ export default function MethodologyPage() {
 
         {/* Stage 2 */}
         <section className="space-y-4">
-          <h2 className="text-xl font-semibold text-foreground">
+          <h2 className="text-xl font-semibold text-slate-900">
             Stage 2 — Preprocessing, Multi-Band Takens + Ripser, Baselines &amp; BOCD (backend/app/ml/)
           </h2>
           <div className="grid gap-6 lg:grid-cols-2">
-            <Card>
+            <Card className="border-slate-200 bg-white">
               <CardHeader>
-                <CardTitle className="text-base">Conditioning, Grouped Splits &amp; TDA Vectorization</CardTitle>
-                <CardDescription>Zero window leakage across train and test records</CardDescription>
+                <CardTitle className="text-base text-slate-900">
+                  Conditioning, Grouped Splits &amp; TDA Vectorization
+                </CardTitle>
+                <CardDescription className="text-slate-600">
+                  Zero window leakage across train and test records
+                </CardDescription>
               </CardHeader>
-              <CardContent className="space-y-3 text-sm text-muted-foreground leading-relaxed">
+              <CardContent className="space-y-3 text-sm leading-relaxed text-slate-700">
                 <p>
-                  Signals undergo linear detrending, zero-phase 4th-order Butterworth filtering (0.5–60 Hz,
-                  kept strictly below 0.425 × fs), per-window z-score normalization, and{" "}
-                  <span className="font-mono text-foreground">512</span>-sample windowing (step{" "}
-                  <span className="font-mono text-foreground">256</span>). Every window retains its
-                  originating <span className="font-mono text-foreground">record_id</span> so{" "}
-                  <span className="font-mono text-foreground">StratifiedGroupKFold</span> never splits
+                  Signals undergo linear detrending, zero-phase Butterworth filtering (order{" "}
+                  <span className="font-mono text-slate-900">{design.signalPipeline.filterOrder}</span>,{" "}
+                  <span className="font-mono text-slate-900">
+                    {design.signalPipeline.bandpassLowHz}–{design.signalPipeline.bandpassHighHz} Hz
+                  </span>
+                  , kept below{" "}
+                  <span className="font-mono text-slate-900">
+                    {design.signalPipeline.maxValidFilterRatio} × fs
+                  </span>
+                  ), per-window z-score normalization, and{" "}
+                  <span className="font-mono text-slate-900">
+                    {design.signalPipeline.windowSizeSamples}
+                  </span>
+                  -sample windowing (step{" "}
+                  <span className="font-mono text-slate-900">
+                    {design.signalPipeline.windowStepSamples}
+                  </span>
+                  )
+                  <SrcKey k="bridge_config.yaml:signal_pipeline" />. Every window retains its
+                  originating <span className="font-mono text-slate-900">record_id</span> so{" "}
+                  <span className="font-mono text-slate-900">StratifiedGroupKFold</span> never splits
                   one recording across train and test.
                 </p>
                 <p>
                   Takens delay <span className="font-mono">τ</span> (first AMI minimum) and embedding
                   dimension <span className="font-mono">d</span> (Kennel FNN) are fit on healthy training
                   windows only. Embedded clouds are normalized by RMS radius, subsampled via Farthest Point
-                  Sampling (120 points), passed to ripser (H0, H1), and mapped to 128-dim vectors per
-                  band (5-layer landscapes, 20-bin Betti curves, persistence entropy, lifetime moments).
+                  Sampling (
+                  <span className="font-mono text-slate-900">{design.signalPipeline.maxCloudPoints}</span>{" "}
+                  points
+                  <SrcKey k="signal_pipeline.takens.max_cloud_points" />
+                  ), passed to ripser (H0, H1), and mapped to{" "}
+                  <span className="font-mono text-slate-900">{bandFeatureDim}</span>-dim vectors per band (
+                  <span className="font-mono text-slate-900">{results.stage2.topoFeatureDim}</span> total
+                  <SrcKey k="topoae_ablations_cv.Band_1_mode1.n_features" />
+                  ).
                 </p>
               </CardContent>
             </Card>
 
-            <Card>
+            <Card className="border-slate-200 bg-white">
               <CardHeader>
-                <CardTitle className="text-base">Selected Takens Parameters (Healthy Train Windows)</CardTitle>
-                <CardDescription>Computed automatically per modal frequency band</CardDescription>
+                <CardTitle className="text-base text-slate-900">
+                  Selected Takens Parameters (Healthy Train Windows)
+                </CardTitle>
+                <CardDescription className="text-slate-600">
+                  Computed automatically per modal frequency band (SYNTHETIC_stage2_signal_pipeline.json)
+                </CardDescription>
               </CardHeader>
               <CardContent>
                 <Table>
                   <TableHeader>
-                    <TableRow>
-                      <TableHead>Band</TableHead>
-                      <TableHead>Range (Hz)</TableHead>
-                      <TableHead className="text-right">τ (samples)</TableHead>
-                      <TableHead className="text-right">τ (ms)</TableHead>
-                      <TableHead className="text-right">d</TableHead>
+                    <TableRow className="border-slate-200">
+                      <TableHead className="text-slate-700">Band</TableHead>
+                      <TableHead className="text-slate-700">Range (Hz)</TableHead>
+                      <TableHead className="text-right text-slate-700">τ (samples)</TableHead>
+                      <TableHead className="text-right text-slate-700">τ (ms)</TableHead>
+                      <TableHead className="text-right text-slate-700">d</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
                     {Object.entries(bands).map(([name, info]) => (
-                      <TableRow key={name}>
-                        <TableCell className="py-2 font-mono text-xs font-medium">{name}</TableCell>
+                      <TableRow key={name} className="border-slate-200">
+                        <TableCell className="py-2 font-mono text-xs font-medium text-slate-900">
+                          {name}
+                        </TableCell>
                         <TableCell className="py-2 font-mono text-xs">
                           {info.band_hz[0]}–{info.band_hz[1]}
                         </TableCell>
@@ -159,21 +228,21 @@ export default function MethodologyPage() {
             </Card>
           </div>
 
-          <Card>
+          <Card className="border-slate-200 bg-white">
             <CardHeader>
-              <CardTitle className="text-base">
+              <CardTitle className="text-base text-slate-900">
                 BOCD Deviation from Standard Adams &amp; MacKay (2007) (bocd.py)
               </CardTitle>
-              <CardDescription>
+              <CardDescription className="text-slate-600">
                 Why standard P(r_t = 0 | x_1:t) is constant and how BOCDetector triggers alarms
               </CardDescription>
             </CardHeader>
-            <CardContent className="space-y-2 text-sm text-muted-foreground leading-relaxed">
+            <CardContent className="space-y-2 text-sm leading-relaxed text-slate-700">
               <p>
                 Under a strictly constant changepoint hazard prior{" "}
-                <span className="font-mono text-foreground">H = 1 / λ</span>, the normalized posterior at
+                <span className="font-mono text-slate-900">H = 1 / λ</span>, the normalized posterior at
                 run length zero satisfies{" "}
-                <span className="font-mono text-foreground">
+                <span className="font-mono text-slate-900">
                   P(r_t = 0 | x_1:t) = H
                 </span>{" "}
                 identically regardless of incoming observations, because every active run-length
@@ -182,14 +251,16 @@ export default function MethodologyPage() {
               </p>
               <p>
                 To detect actual distribution shifts in bridge vibration streams,{" "}
-                <span className="font-mono text-foreground">BOCDetector</span> evaluates{" "}
-                <strong>post-warmup short-run-length collapse mass</strong>:{" "}
-                <span className="font-mono text-foreground">
-                  P(r_t &lt;= 3 | x_1:t) &gt;= alarm_threshold (0.65)
-                </span>{" "}
-                for steps <span className="font-mono text-foreground">t &gt;= 5</span>. Even with this
-                fix, 30-seed transition evaluation shows high missed-detection rate (83.33%) when modal
-                variance overlaps thermal shifts.
+                <span className="font-mono text-slate-900">BOCDetector</span> evaluates{" "}
+                <strong>post-warmup short-run-length collapse mass</strong> against{" "}
+                <span className="font-mono text-slate-900">
+                  alarm_threshold ({design.signalPipeline.bocdAlarmThreshold})
+                </span>
+                <SrcKey k="bridge_config.yaml:signal_pipeline.bocd.alarm_threshold" />. Even with this fix,
+                30-seed transition evaluation shows high missed-detection rate (
+                <span className="font-mono text-slate-900">{results.stage2.bocdMissedRatePct}%</span>
+                <SrcKey k="bocd_30seed_benchmark.missed_detection_rate" />
+                ) when modal variance overlaps thermal shifts.
               </p>
             </CardContent>
           </Card>
@@ -197,17 +268,28 @@ export default function MethodologyPage() {
 
         {/* Stage 3 */}
         <section className="space-y-4">
-          <h2 className="text-xl font-semibold text-foreground">
+          <h2 className="text-xl font-semibold text-slate-900">
             Stage 3 — Real PA NBI Harmonization &amp; Anti-Leakage Protocol (backend/app/fleet/)
           </h2>
-          <Card>
-            <CardContent className="pt-6 space-y-3 text-sm text-muted-foreground leading-relaxed">
+          <Card className="border-slate-200 bg-white">
+            <CardContent className="space-y-3 pt-6 text-sm leading-relaxed text-slate-700">
               <p>
-                Annual FHWA Pennsylvania NBI delimited files (2010–2025) are audited for identifier
-                continuity first: PA_2010.txt uses legacy 15-digit PennDOT structure IDs with only{" "}
-                <strong>0.3% overlap (64 / 22,362)</strong> against 2011, so the multi-year panel uses
-                the 15 consistent consecutive years <strong>2011–2025</strong> (343,511 rows, 26,828
-                bridges).
+                Annual FHWA Pennsylvania NBI delimited files are audited for identifier continuity first:{" "}
+                <span className="font-mono text-slate-900">{results.stage3.schemeBreakLabel}</span> has only{" "}
+                <strong>
+                  {results.stage3.schemeBreakMatchPct}% overlap (
+                  {results.stage3.schemeBreakMatched} /{" "}
+                  {results.stage3.schemeBreakPrevCount.toLocaleString("en-US")})
+                </strong>
+                <SrcKey k="id_continuity.scheme_breaks[0]" />, so the multi-year panel uses the{" "}
+                <span className="font-mono text-slate-900">{results.stage3.nYears}</span> consistent
+                consecutive years{" "}
+                <strong>
+                  {results.stage3.yearsStart}–{results.stage3.yearsEnd}
+                </strong>{" "}
+                ({results.stage3.totalRows.toLocaleString("en-US")} rows,{" "}
+                {results.stage3.uniqueBridges.toLocaleString("en-US")} bridges)
+                <SrcKey k="panel_summary" />.
               </p>
               <p>
                 Target condition (Good, Fair, Poor) equals <span className="font-mono">min(058, 059, 060)</span>{" "}
@@ -223,46 +305,73 @@ export default function MethodologyPage() {
 
         {/* Stage 4 */}
         <section className="space-y-4">
-          <h2 className="text-xl font-semibold text-foreground">
-            Stage 4 — Single-Span Capacity &amp; Cluster 1 Markov Forecasting (backend/app/capacity/)
+          <h2 className="text-xl font-semibold text-slate-900">
+            Stage 4 — Single-Span Capacity &amp; Cluster {results.stage4.clusterId} Markov Extrapolation (backend/app/capacity/)
           </h2>
           <div className="grid gap-6 lg:grid-cols-2">
-            <Card>
+            <Card className="border-slate-200 bg-white">
               <CardHeader>
-                <CardTitle className="text-base">Simplified HS20-44 &amp; FHWA 064/066 Conversion</CardTitle>
-                <CardDescription>Case study 42_000000000014901 (26.2 m steel stringer, built 1975)</CardDescription>
+                <CardTitle className="text-base text-slate-900">
+                  Simplified HS20-44 &amp; FHWA 064/066 Conversion
+                </CardTitle>
+                <CardDescription className="text-slate-600">
+                  Case study {results.stage4.bridgeId} ({design.targetBridge.spanM} m steel stringer, built{" "}
+                  {design.targetBridge.yearBuilt})
+                  <SrcKey k="bridge_config.yaml:target_bridge" />
+                </CardDescription>
               </CardHeader>
-              <CardContent className="space-y-2 text-sm text-muted-foreground leading-relaxed">
+              <CardContent className="space-y-2 text-sm leading-relaxed text-slate-700">
                 <p>
                   Because NBI omits girder spacing, section modulus <span className="font-mono">Z_x</span>,
                   and yield strength <span className="font-mono">f_y</span>, capacity computes dead load,
-                  AASHTO girder distribution factor, and HS20-44 + impact (IM = 0.33 / 0.237) moments
-                  across 486 plausible parameter combinations.
+                  AASHTO girder distribution factor, and design truck + impact (
+                  <span className="font-mono text-slate-900">
+                    IM = {design.targetBridge.dynamicAllowanceRange.join(" / ")}
+                  </span>
+                  <SrcKey k="target_bridge.sensitivity_ranges.dynamic_load_allowance" />
+                  ) moments across{" "}
+                  <span className="font-mono text-slate-900">{results.stage4.nCombinations}</span>{" "}
+                  plausible parameter combinations
+                  <SrcKey k="sensitivity_n_combinations" />.
                 </p>
                 <p>
-                  In metric NBI files, Items <span className="font-mono">064</span> (96.2 t) and{" "}
-                  <span className="font-mono">066</span> (57.2 t) encode MS 18 / HS 20-44 (32.66 t) gross
-                  rating tonnage, giving <span className="font-mono">RF = Item_tons / 32.66</span>{" "}
-                  (RF_op = 2.945, RF_inv = 1.751). A separate <span className="font-mono">CALIBRATED_SECTION_SCENARIO</span>{" "}
-                  solves <span className="font-mono">Z_x = 0.05201 m³</span> (at Fair 0.85) so modeled RF_inv matches Item 066.
+                  In metric NBI files, Items <span className="font-mono">064</span> (
+                  {results.stage4.nbiItem064Tons} t) and <span className="font-mono">066</span> (
+                  {results.stage4.nbiItem066Tons} t) encode design-vehicle ({results.stage4.designTruckTons} t)
+                  gross rating tonnage, giving{" "}
+                  <span className="font-mono">
+                    RF_op = {results.stage4.nbiImpliedRfOp.toFixed(3)}, RF_inv ={" "}
+                    {results.stage4.nbiImpliedRfInv.toFixed(3)}
+                  </span>
+                  <SrcKey k="nbi_sanity_check_REAL_PA_NBI" />. A separate{" "}
+                  <span className="font-mono">CALIBRATED_SECTION_SCENARIO</span> solves{" "}
+                  <span className="font-mono text-slate-900">
+                    Z_x = {results.stage4.calibratedZM3} m³
+                  </span>{" "}
+                  (at Fair factor {results.stage4.uncalFairFactor.toFixed(2)})
+                  <SrcKey k="CALIBRATED_SECTION_SCENARIO" /> so modeled RF_inv matches Item 066.
                 </p>
               </CardContent>
             </Card>
 
-            <Card>
+            <Card className="border-slate-200 bg-white">
               <CardHeader>
-                <CardTitle className="text-base">Selected 4-State Cluster 1 Transition Matrix</CardTitle>
-                <CardDescription>
-                  Fitted on {markov.n_natural_transitions_used.toLocaleString()} natural transitions (Poor absorbing)
+                <CardTitle className="text-base text-slate-900">
+                  Selected {results.stage4.markovStates}-State Cluster {results.stage4.clusterId} Transition Matrix
+                </CardTitle>
+                <CardDescription className="text-slate-600">
+                  Fitted on {markov.n_natural_transitions_used.toLocaleString("en-US")} natural transitions
+                  (Poor absorbing)
+                  <SrcKey k="markov_deterioration_REAL_PA_NBI.transition_matrix" />
                 </CardDescription>
               </CardHeader>
               <CardContent>
                 <Table>
                   <TableHeader>
-                    <TableRow>
-                      <TableHead className="text-xs">From \ To</TableHead>
+                    <TableRow className="border-slate-200">
+                      <TableHead className="text-xs text-slate-700">From \ To</TableHead>
                       {markov.state_labels.map((lbl) => (
-                        <TableHead key={lbl} className="text-right font-mono text-xs">
+                        <TableHead key={lbl} className="text-right font-mono text-xs text-slate-700">
                           {lbl}
                         </TableHead>
                       ))}
@@ -270,12 +379,15 @@ export default function MethodologyPage() {
                   </TableHeader>
                   <TableBody>
                     {markov.transition_matrix.map((row, rIdx) => (
-                      <TableRow key={markov.state_labels[rIdx]}>
-                        <TableCell className="py-2 font-mono text-xs font-medium">
+                      <TableRow key={markov.state_labels[rIdx]} className="border-slate-200">
+                        <TableCell className="py-2 font-mono text-xs font-medium text-slate-900">
                           {markov.state_labels[rIdx]}
                         </TableCell>
                         {row.map((prob, cIdx) => (
-                          <TableCell key={cIdx} className="py-2 text-right font-mono text-xs tabular-nums">
+                          <TableCell
+                            key={markov.state_labels[cIdx]}
+                            className="py-2 text-right font-mono text-xs tabular-nums"
+                          >
                             {prob.toFixed(5)}
                           </TableCell>
                         ))}
@@ -283,15 +395,19 @@ export default function MethodologyPage() {
                     ))}
                   </TableBody>
                 </Table>
-                <p className="mt-3 text-xs text-muted-foreground">
-                  Annual traffic growth (0%, 2%, 5%) scales non-diagonal exit probabilities by an{" "}
-                  <strong>ASSUMED</strong> factor min(3.0, (1+g)^t) capped at 0.50.
+                <p className="mt-3 text-xs text-slate-600">
+                  Annual traffic growth (
+                  {design.deterioration.trafficGrowthPcts.map((p) => `${p}%`).join(", ")}
+                  <SrcKey k="bridge_config.yaml:deterioration.traffic_growth_rates" />
+                  ) scales non-diagonal exit probabilities by an <strong>ASSUMED</strong> factor min(
+                  {design.deterioration.trafficHazardMaxMultiplier.toFixed(1)}, (1+g)^t) capped at{" "}
+                  {design.deterioration.trafficExitCap.toFixed(2)}.
                 </p>
               </CardContent>
             </Card>
           </div>
         </section>
       </div>
-    </ResearchShell>
+    </TopoAEShell>
   );
 }

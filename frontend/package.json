@@ -8,7 +8,7 @@
     "dev:webpack": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint app/upload components/upload lib/api.ts"
+    "lint": "eslint app/page.tsx app/methodology/page.tsx app/results/page.tsx app/(auth)/datasets/page.tsx app/docs/page.tsx app/upload components/upload app/case-study components/case-study components/layout/TopoAEShell.tsx components/results/ResultsExplorerClient.tsx lib/api.ts lib/caseStudy.ts lib/researchValues.ts"
   },
   "dependencies": {
     "@types/three": "^0.187.0",

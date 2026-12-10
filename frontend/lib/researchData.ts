@@ -169,13 +169,10 @@ export interface Stage3FleetData {
   elapsed_sec: number;
   id_continuity: {
     scheme_breaks: Array<{
-      from_year: number;
-      to_year: number;
-      prev_count: number;
-      curr_count: number;
+      break_between: string;
       matched_bridges: number;
+      prev_count: number;
       match_rate: number;
-      reason: string;
     }>;
   };
   label_crosscheck_2019_2025: {
@@ -300,17 +297,18 @@ export interface Stage4CapacityData {
     poor_probability_curve_0pct_growth: {
       years: number[];
       p_poor_point: number[];
-      p_poor_ci90_lower?: number[];
-      p_poor_ci90_upper?: number[];
+      p_poor_boot_p05?: number[];
+      p_poor_boot_p50?: number[];
+      p_poor_boot_p95?: number[];
     };
     case_study_backtest_2011_to_2025: {
       start_year: number;
       end_year: number;
-      start_rating: number;
-      actual_end_condition: string;
-      predicted_most_likely: string;
-      state_probs_at_2025: Record<string, number>;
-      match: boolean;
+      start_state: string;
+      actual_2025_state: string;
+      predicted_2025_probs_Good_Fair_Poor: number[];
+      predicted_most_likely_state: string;
+      backtest_match: boolean;
     };
   };
   traffic_growth_scenarios: Array<{

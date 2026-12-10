@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
-import { ResearchShell } from "@/components/layout/ResearchShell";
+import { TopoAEShell } from "@/components/layout/TopoAEShell";
 import { BridgeUploadClient } from "@/components/upload/BridgeUploadClient";
+import { loadResearchValues } from "@/lib/researchValues";
 
 export const metadata: Metadata = {
   title: "Bridge Table Upload",
@@ -9,26 +10,30 @@ export const metadata: Metadata = {
 };
 
 export default function BridgeUploadPage() {
+  const { results } = loadResearchValues();
+
   return (
-    <ResearchShell>
-      <div className="mx-auto max-w-6xl space-y-6 px-4 py-10 sm:px-6">
-        <div className="space-y-2 border-b border-border pb-6">
-          <p className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
+    <TopoAEShell>
+      <div className="mx-auto max-w-5xl space-y-6">
+        <div className="space-y-2 border-b border-slate-200 pb-5">
+          <p className="font-mono text-xs uppercase tracking-wider text-slate-600">
             Stage 3 Fleet Condition Inference Demo
           </p>
-          <h1 className="text-3xl font-bold tracking-tight text-foreground">
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
             Bridge Table Upload
           </h1>
-          <p className="max-w-3xl text-sm leading-relaxed text-muted-foreground">
-            Upload a delimited CSV in FHWA NBI format to inspect schema validation,
-            anti-leakage filtering, training-median imputation, and Good / Fair / Poor
-            condition probabilities from the saved Pennsylvania NBI boosting model
-            alongside the age-only baseline.
+          <p className="max-w-3xl text-sm leading-relaxed text-slate-700">
+            Upload a delimited CSV in FHWA NBI format to inspect schema validation, anti-leakage
+            filtering, training-median imputation, and Good / Fair / Poor condition probabilities
+            from the saved Pennsylvania NBI boosting model alongside the age-only baseline.
           </p>
         </div>
 
-        <BridgeUploadClient />
+        <BridgeUploadClient
+          minYear={results.stage3.yearsStart}
+          maxYear={results.stage3.yearsEnd}
+        />
       </div>
-    </ResearchShell>
+    </TopoAEShell>
   );
 }
