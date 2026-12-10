@@ -57,6 +57,8 @@ storage/uploads/*
 storage/logs/*
 !storage/logs/.gitkeep
 storage/datasets/nbi/
+storage/models/fleet_boosting_v1.joblib
+storage/models/fleet_boosting_v1_meta.json
 
 # Testing & Coverage
 .coverage
