@@ -34,9 +34,7 @@ from app.ml.baselines.conventional_ae import (
     benchmark_noise_resilience,
     train_or_load_conventional_rf
 )
-from app.ml.baselines.cnn_1d import predict_cnn_waveform
 from app.ml.bocd import run_bocd_on_stream
-from app.ml.autoencoder import compute_reconstruction_anomaly
 from app.scripts.import_benchmarks import generate_synthetic_ae_burst
 
 router = APIRouter(prefix="/analysis", tags=["Topological Analysis & ML"])
@@ -242,6 +240,7 @@ async def run_1d_cnn_inference(
 
     sr, data = load_signal_samples(signal.file_path, default_sample_rate=signal.sample_rate or 500000)
     waveform_slice = slice_event_window(data, window_len=2048)
+    from app.ml.baselines.cnn_1d import predict_cnn_waveform  # lazy: needs torch
     cnn_result = predict_cnn_waveform(waveform_slice)
     return {
         "signal_id": signal.id,
@@ -291,6 +290,7 @@ async def run_autoencoder_anomaly(
 
     sr, data = load_signal_samples(signal.file_path, default_sample_rate=signal.sample_rate or 500000)
     waveform_slice = slice_event_window(data, window_len=2048)
+    from app.ml.autoencoder import compute_reconstruction_anomaly  # lazy: needs torch
     anomaly_result = compute_reconstruction_anomaly(waveform_slice)
     return {
         "signal_id": signal.id,
@@ -319,6 +319,8 @@ async def get_model_comparison(
     waveform_slice = slice_event_window(data, window_len=2048)
     
     # 1. 1D CNN inference
+    from app.ml.baselines.cnn_1d import predict_cnn_waveform  # lazy: needs torch
+    from app.ml.autoencoder import compute_reconstruction_anomaly
     cnn_pred = predict_cnn_waveform(waveform_slice)
     
     # 2. Conv1D Autoencoder reconstruction

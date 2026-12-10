@@ -118,6 +118,14 @@ def evaluate_conventional_baseline() -> Dict[str, Any]:
     )
 
 
+def train_or_load_conventional_rf():
+    """[LEGACY] Synthetic-blob conventional RF removed; stub kept so app.api.analysis imports."""
+    raise RuntimeError(
+        "[LEGACY] Synthetic-blob conventional AE random forest was removed. "
+        "Use `app.ml.baselines.bridge_features` on real/simulated vibration waveforms."
+    )
+
+
 def benchmark_noise_resilience() -> Dict[str, Any]:
     """[LEGACY] Hardcoded noise resilience curve deleted."""
     raise RuntimeError(
