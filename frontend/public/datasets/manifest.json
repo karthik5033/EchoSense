@@ -126,5 +126,17 @@
     "url": "https://zenodo.org/records/20443860",
     "license": "CC BY 4.0",
     "note": "30-minute records: tracked modal frequencies, RMS accelerations, temperature and river level across a flood."
+  },
+  {
+    "id": "ponneri_bridge_india_local_train",
+    "file": "ponneri_bridge_india_local_train.csv",
+    "kind": "acceleration",
+    "title": "Ponneri bridge, Tamil Nadu, under a local train",
+    "region": "Ponneri, Tamil Nadu, India",
+    "rows": 31978,
+    "source": "https://data.mendeley.com/datasets/hh52mhtndg/2",
+    "url": "https://data.mendeley.com/datasets/hh52mhtndg/2",
+    "license": "CC BY 4.0",
+    "note": "Raw accelerations; sampling rate inferred from time_s."
   }
 ]

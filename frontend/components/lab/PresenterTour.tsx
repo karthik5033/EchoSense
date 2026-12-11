@@ -5,7 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { ChevronLeft, ChevronRight, Presentation, X } from "lucide-react";
 
 const STOPS = [
-  { id: "dataset", title: "0 · Your data", points: ["Pick any of the 10 real datasets (8 US state inventories, KW51, the flood bridge) or upload a CSV.", "Pick a bridge: the twin, fleet and life steps all switch to it."] },
+  { id: "dataset", title: "0 · Your data", points: ["Pick any of the 11 real datasets (8 US state inventories, KW51, the flood bridge, the Ponneri bridge in India) or upload a CSV.", "Pick a bridge: the twin, fleet and life steps all switch to it."] },
   { id: "data", title: "1 · The data", points: ["Two worlds: a labelled synthetic beam testbed for vibration, and 343k real NBI rows for the fleet.", "They never mix. Every number on the page says which world it comes from."] },
   { id: "twin", title: "2 · Physics twin", points: ["Drag the damage location, then switch between modes 1–4: the curvature kinks exactly at the damage.", "Click the truck: an HS20 crossing, with the influence line updating live.", "In the inverse-problem card, frequencies alone give two mirror answers. Mode shapes are needed."] },
   { id: "topology", title: "3 · Topology", points: ["The vibration becomes a 3D loop through Takens embedding.", "Slide ε: balls merge (H0) and enclose loops (H1). That is persistent homology, computed live.", "Press 'New traffic sample' a few times: the features move between healthy samples too, which is why TopoAE scores 0.535."] },

@@ -1,6 +1,6 @@
 // Lab steps: one route each under /lab/<id>. Shared by the layout, step bar, pages and presenter tour.
 export const LAB_STEPS = [
-  { id: "dataset", n: "00", t: "Your data", d: "10 real datasets or your own CSV" },
+  { id: "dataset", n: "00", t: "Your data", d: "11 real datasets or your own CSV" },
   { id: "data", n: "01", t: "Data", d: "Synthetic beam testbed + 15 years of real PA NBI records" },
   { id: "twin", n: "02", t: "Physics twin", d: "FE girder, modes, curvature damage localisation" },
   { id: "topology", n: "03", t: "Topology", d: "Takens embedding, Rips H0/H1 persistence" },

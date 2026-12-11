@@ -6,5 +6,5 @@ export const DEMO_STEPS = [
   { id: "fleet", n: "04", t: "Fleet model", d: "Real PA NBI condition classifier" },
   { id: "case-study", n: "05", t: "Case-study bridge", d: "Load rating and Markov life" },
   { id: "takeaways", n: "06", t: "Takeaways", d: "What holds up and what does not" },
-  { id: "try-it", n: "07", t: "Try another bridge", d: "Run it on 10 real datasets or your CSV" },
+  { id: "try-it", n: "07", t: "Try another bridge", d: "Run it on 11 real datasets or your CSV" },
 ] as const;

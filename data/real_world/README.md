@@ -32,7 +32,7 @@ There is no public per-bridge Indian inventory: IBMS data is not released. The o
 1. Open the link above in a browser and download `8 am local train.XLSX`.
 2. Run the build script with `--ponneri "<path>/8 am local train.XLSX"`.
 
-It then shows up as an 11th dataset of kind `acceleration` (PSD modes, Takens/H0 topology, BOCD on RMS).
+Done: it is bundled as the 11th dataset of kind `acceleration` (PSD modes, Takens/H0 topology, BOCD on RMS).
 
 ## Bring your own CSV
 
